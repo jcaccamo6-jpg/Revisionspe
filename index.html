@@ -1,0 +1,2625 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#059669" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="SVT Lab'" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>SVT Lab' — Révisions Spé SVT Terminale</title>
+
+  <!-- Capture ultra-précoce de l'invite d'installation native Android / Chrome -->
+  <script>
+    window.__deferredInstallPrompt = null;
+    window.__isStandalonePWA =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    window.addEventListener("beforeinstallprompt", function (e) {
+      e.preventDefault();
+      window.__deferredInstallPrompt = e;
+      if (typeof window.refreshInstallButtons === "function") {
+        window.refreshInstallButtons();
+      }
+    });
+
+    window.addEventListener("appinstalled", function () {
+      window.__deferredInstallPrompt = null;
+      window.__isStandalonePWA = true;
+      if (typeof window.refreshInstallButtons === "function") {
+        window.refreshInstallButtons();
+      }
+      if (typeof window.showToast === "function") {
+        window.showToast("✅ SVT Lab' est installée sur ton téléphone !");
+      }
+    });
+  </script>
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ["Inter", "system-ui", "sans-serif"],
+            display: ["Plus Jakarta Sans", "Inter", "system-ui", "sans-serif"]
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .btn-bounce { transition: transform 0.14s ease, box-shadow 0.14s ease; }
+    .btn-bounce:active { transform: scale(0.97); }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-slide { animation: fadeSlide 0.22s ease-out both; }
+    @keyframes flowDash {
+      from { stroke-dashoffset: 24; }
+      to { stroke-dashoffset: 0; }
+    }
+    .anim-flow {
+      stroke-dasharray: 6 4;
+      animation: flowDash 0.8s linear infinite;
+    }
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .anim-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: spinSlow 2s linear infinite;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen pb-24 transition-colors duration-200">
+
+  <!-- TOAST DE NOTIFICATION (remplace alert()) -->
+  <div id="toast-box" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 hidden px-4 py-2.5 rounded-2xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 font-bold text-xs sm:text-sm shadow-xl border border-white/10 max-w-[92vw] text-center"></div>
+
+  <!-- MODALE GUIDE D'INSTALLATION (iOS / Fallback Android) -->
+  <div id="install-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-md bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4 fade-slide">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Installation rapide</div>
+          <h2 class="font-display font-extrabold text-lg">Ajouter SVT Lab' sur ton écran d'accueil</h2>
+        </div>
+        <button onclick="closeInstallModal()" class="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+        <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 space-y-1">
+          <div class="font-extrabold text-emerald-800 dark:text-emerald-300">🤖 Sur Android (Google Chrome)</div>
+          <p>1. Ouvre bien le lien dans <strong>Chrome</strong> (pas depuis Pronote ou WhatsApp).</p>
+          <p>2. Appuie sur le menu <strong>⋮</strong> en haut à droite.</p>
+          <p>3. Choisis <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-800 space-y-1">
+          <div class="font-extrabold text-sky-800 dark:text-sky-300">🍎 Sur iPhone / iPad (Safari)</div>
+          <p>1. Appuie sur le bouton <strong>Partager</strong> (carré avec flèche vers le haut ⬆️) en bas de Safari.</p>
+          <p>2. Fais défiler et appuie sur <strong>« Sur l'écran d'accueil »</strong>.</p>
+          <p>3. Valide en haut à droite sur <strong>Ajouter</strong>.</p>
+        </div>
+      </div>
+
+      <button onclick="closeInstallModal()" class="w-full py-3 rounded-2xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 font-extrabold text-sm">
+        J'ai compris
+      </button>
+    </div>
+  </div>
+
+  <!-- ÉCRAN DE CONNEXION (PRÉNOM UNIQUEMENT + AVATAR) -->
+  <div id="login-screen" class="fixed inset-0 z-40 bg-slate-950 text-white flex items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5 my-auto fade-slide">
+      <!-- Avatar Professeur (avatar-prof.webp avec fallback SVG léger) -->
+      <div class="flex flex-col items-center text-center space-y-3">
+        <div class="relative w-28 h-28 rounded-full bg-white p-1 shadow-xl ring-4 ring-emerald-500/40 overflow-hidden flex items-center justify-center">
+          <img
+            id="prof-avatar-img"
+            src="./avatar-prof.webp"
+            alt="Joris Caccamo — Professeur SVT"
+            class="w-full h-full object-cover rounded-full"
+            onerror="this.classList.add('hidden'); document.getElementById('prof-avatar-svg').classList.remove('hidden');"
+          />
+          <svg id="prof-avatar-svg" viewBox="0 0 120 120" class="hidden w-full h-full">
+            <circle cx="60" cy="60" r="57" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+            <circle cx="60" cy="60" r="46" fill="#f5f0dc" stroke="#059669" stroke-width="2"/>
+            <circle cx="60" cy="52" r="18" fill="#fbd3b6" stroke="#1e293b" stroke-width="2"/>
+            <path d="M42 48 Q60 28 78 48 Q74 34 60 32 Q46 34 42 48 Z" fill="#3b2f2f"/>
+            <rect x="46" y="47" width="12" height="8" rx="3" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+            <rect x="62" y="47" width="12" height="8" rx="3" fill="none" stroke="#0f172a" stroke-width="2.2"/>
+            <line x1="58" y1="51" x2="62" y2="51" stroke="#0f172a" stroke-width="2"/>
+            <path d="M52 60 Q60 66 68 60" fill="none" stroke="#1e293b" stroke-width="2" stroke-linecap="round"/>
+            <path d="M38 92 Q60 72 82 92 Z" fill="#1e293b"/>
+            <text x="60" y="106" text-anchor="middle" font-size="7" font-weight="800" fill="#0f172a">SVT · ACADÉMIE DE LYON</text>
+          </svg>
+        </div>
+
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-[11px] font-extrabold">
+            🧬 Joris Caccamo · Professeur SVT
+          </div>
+          <h1 class="font-display font-extrabold text-2xl mt-2 tracking-tight">SVT Lab' — Spé Terminale</h1>
+          <p class="text-xs text-slate-400 mt-1">Cours, concepts clés, arguments, animations, TP/ECE et quiz BAC.</p>
+        </div>
+      </div>
+
+      <!-- Formulaire Prénom -->
+      <form id="login-form" onsubmit="handleLoginSubmit(event)" class="space-y-3">
+        <div>
+          <label for="student-firstname" class="block text-xs font-bold text-slate-300 mb-1.5">Entre ton prénom pour démarrer :</label>
+          <input
+            id="student-firstname"
+            type="text"
+            required
+            maxlength="24"
+            autocomplete="given-name"
+            placeholder="Ex : Camille, Lucas, Inès..."
+            class="w-full px-4 py-3.5 rounded-2xl bg-slate-800 border border-slate-700 text-white placeholder-slate-500 font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+          />
+        </div>
+        <button type="submit" class="btn-bounce w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-display font-extrabold text-sm shadow-lg">
+          🚀 Commencer mes révisions
+        </button>
+      </form>
+
+      <!-- Profils existants sur l'appareil -->
+      <div id="saved-profiles-box" class="hidden space-y-2 pt-2 border-t border-slate-800">
+        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Reprendre un profil enregistré :</div>
+        <div id="saved-profiles-list" class="flex flex-wrap gap-2"></div>
+      </div>
+
+      <!-- Bouton Installation PWA sur l'écran de connexion -->
+      <button
+        type="button"
+        onclick="triggerInstallPWA()"
+        data-install-btn="true"
+        class="btn-bounce w-full py-3 px-4 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-emerald-300 font-extrabold text-xs flex items-center justify-center gap-2"
+      >
+        <span>📲</span>
+        <span data-install-label="true">Ajouter sur l'écran d'accueil</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- EN-TÊTE FIXE DE L'APPLICATION -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-3 sm:px-4 py-2.5">
+    <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button onclick="switchMainSection('chapters'); appState.activeChapterId = null; render();" class="w-9 h-9 rounded-2xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white font-display font-extrabold text-base flex items-center justify-center shadow shrink-0">
+          🧬
+        </button>
+        <div class="min-w-0">
+          <div class="font-display font-extrabold text-sm sm:text-base truncate leading-tight">SVT Lab' <span class="text-emerald-600 dark:text-emerald-400">Tle</span></div>
+          <div id="header-student-info" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 truncate">Élève · 0 XP</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="header-xp-badge" class="px-2.5 py-1 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 text-xs font-extrabold">⭐ 0 XP</span>
+        <button onclick="toggleDarkMode()" title="Changer de thème" class="w-9 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-sm hover:opacity-80">
+          <span id="theme-icon">🌙</span>
+        </button>
+        <button onclick="openLoginSwitcher()" title="Changer d'élève" class="px-2.5 h-9 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold text-slate-600 dark:text-slate-300 hover:opacity-80">
+          👤
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENU PRINCIPAL -->
+  <main id="app-main" class="max-w-3xl mx-auto px-3 sm:px-4 pt-4 pb-6"></main>
+
+  <!-- BARRE DE NAVIGATION INFÉRIEURE (5 ONGLETS) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 px-1.5">
+    <div class="max-w-3xl mx-auto grid grid-cols-5 h-16">
+      <button id="nav-chapters" onclick="switchMainSection('chapters')" class="flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 transition text-emerald-600 dark:text-emerald-400 bg-emerald-50/90 dark:bg-emerald-950/60">
+        <span class="text-lg leading-none">📚</span>
+        <span class="text-[10px] font-extrabold">Chapitres</span>
+      </button>
+      <button id="nav-animations" onclick="switchMainSection('animations')" class="flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 transition text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">🎬</span>
+        <span class="text-[10px] font-extrabold">Animations</span>
+      </button>
+      <button id="nav-schemas" onclick="switchMainSection('schemas')" class="flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 transition text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">🔑</span>
+        <span class="text-[10px] font-extrabold">Concepts</span>
+      </button>
+      <button id="nav-flash" onclick="switchMainSection('flash')" class="flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 transition text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">🧪</span>
+        <span class="text-[10px] font-extrabold">Arguments</span>
+      </button>
+      <button id="nav-tp" onclick="switchMainSection('tp')" class="flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 transition text-slate-500 dark:text-slate-400">
+        <span class="text-lg leading-none">🔬</span>
+        <span class="text-[10px] font-extrabold">TP / ECE</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // =========================================================================
+    // 1. GRANDES IDÉES DIRECTRICES DES 10 THÈMES (FICHE RÉVISIONS BAC)
+    // =========================================================================
+    const THEME_OVERVIEW = {
+      "T1": {
+        title: "Thème 1 · Génétique et évolution",
+        color: "bg-purple-600",
+        bigIdea: "La diversité génétique des individus et des populations résulte de la reproduction sexuée (méiose + fécondation), de mécanismes non sexués de complexification des génomes et des forces évolutives (sélection naturelle, dérive génétique).",
+        skills: "Réaliser un échiquier de croisement (gènes liés/indépendants), interpréter un test-cross, appliquer le modèle de Hardy-Weinberg (p² + 2pq + q² = 1)."
+      },
+      "T2": {
+        title: "Thème 2 · Le passé géologique de la Terre",
+        color: "bg-amber-600",
+        bigIdea: "L'histoire de la Terre se reconstitue à toutes les échelles grâce à la chronologie relative (principes stratigraphiques et fossiles) et à la radiochronologie absolue (désintégration radioactive).",
+        skills: "Ordonner des événements géologiques sur une coupe/carte, calculer un âge absolu à partir d'une droite isochrone (Rb/Sr)."
+      },
+      "T3": {
+        title: "Thème 3 · Dynamique de la lithosphère",
+        color: "bg-orange-600",
+        bigIdea: "Les chaînes de montagnes et les océans témoignent d'un cycle géodynamique : rifting, océanisation, subduction métamorphique HP-BT et collision continentale.",
+        skills: "Identifier les minéraux marqueurs du métamorphisme (glaucophane, grenat, hornblende) et relier indices tectoniques/pétrographiques à un contexte géodynamique."
+      },
+      "T4": {
+        title: "Thème 4 · De la plante sauvage à la plante domestiquée",
+        color: "bg-emerald-600",
+        bigIdea: "Fixées à l'interface sol-atmosphère, les plantes développent de vastes surfaces d'échange, réalisent la photosynthèse pour produire leur matière organique, assurent leur reproduction et ont été façonnées par la domestication humaine.",
+        skills: "Relier structures végétales (stomates, xylème/phloème, méristèmes) et fonctions ; expliquer le couplage phase photochimique / cycle de Calvin."
+      },
+      "T5": {
+        title: "Thème 5 · Les climats de la Terre",
+        color: "bg-sky-600",
+        bigIdea: "Le climat terrestre varie naturellement à différentes échelles de temps (paramètres orbitaux, tectonique, rétroactions), mais le réchauffement actuel est d'origine anthropique et rapide.",
+        skills: "Exploiter des indices paléoclimatiques (pollens, δ¹⁸O, indice stomatique) et raisonner sur les boucles de rétroaction positive/négative."
+      },
+      "T6": {
+        title: "Thème 6 · Commande du mouvement et plasticité",
+        color: "bg-indigo-600",
+        bigIdea: "Le mouvement volontaire est commandé par le cortex moteur via des voies nerveuses croisées ; le motoneurone intègre de multiples messages et le cerveau conserve une plasticité tout au long de la vie.",
+        skills: "Interpréter des IRMf (EduAnatomist), expliquer la sommation spatiale et temporelle des PPSE/PPSI."
+      },
+      "T7": {
+        title: "Thème 7 · Régulation de la glycémie",
+        color: "bg-teal-600",
+        bigIdea: "La glycémie est maintenue autour de 1 g/L grâce à un système autorégulé impliquant le pancréas endocrine (insuline hypoglycémiante, glucagon hyperglycémiant) et les organes effecteurs (foie, muscles, tissu adipeux).",
+        skills: "Construire un schéma fonctionnel de la boucle de régulation glycémique et distinguer diabètes de type 1 et 2."
+      },
+      "T8": {
+        title: "Thème 8 · Le réflexe myotatique",
+        color: "bg-rose-600",
+        bigIdea: "Le réflexe myotatique maintient la posture grâce à un arc réflexe monosynaptique où le message nerveux change de nature : électrique (codé en fréquence de PA) puis chimique (codé en concentration de neurotransmetteurs).",
+        skills: "Analyser un enregistrement EXAO, tracer l'arc réflexe myotatique et expliquer la transmission synaptique."
+      },
+      "T9": {
+        title: "Thème 9 · Contraction musculaire et énergie (ATP)",
+        color: "bg-red-600",
+        bigIdea: "La contraction des sarcomères consomme de l'ATP régénéré en permanence par des voies métaboliques adaptées à l'effort (phosphocréatine, fermentation lactique anaérobie, respiration mitochondriale aérobie).",
+        skills: "Relier structure du sarcomère (actine/myosine/Ca²⁺/ATP) au raccourcissement, comparer les rendements énergétiques respiration vs fermentation."
+      },
+      "T10": {
+        title: "Thème 10 · Comportements et stress",
+        color: "bg-fuchsia-600",
+        bigIdea: "Le stress aigu mobilise deux axes (adrénaline rapide et cortisol via l'axe hypothalamo-hypophyso-corticosurrénalien) permettant l'adaptation, puis un rétrocontrôle négatif assure la résilience ; un stress chronique perturbe cet équilibre.",
+        skills: "Relier système limbique, hypothalamus, hypophyse et glandes surrénales ; expliquer le rétrocontrôle négatif du cortisol."
+      }
+    };
+
+    // =========================================================================
+    // 2. LISTE DES 6 ANIMATIONS INTERACTIVES
+    // =========================================================================
+    const ANIMATIONS_LIST = [
+      { id: "sarcomere", chapId: "T9-Ch1", emoji: "💪", title: "Contraction du Sarcomère (Actine / Myosine)" },
+      { id: "photosynthesis", chapId: "T4-Ch2", emoji: "☀️", title: "Photosynthèse : Électrons, ATP & Cycle de Calvin" },
+      { id: "respiration", chapId: "T9-Ch2", emoji: "⚡", title: "Respiration Cellulaire vs Fermentation" },
+      { id: "reflex", chapId: "T8-Ch1", emoji: "🧠", title: "Arc Réflexe Myotatique & Codage du Message" },
+      { id: "meiosis", chapId: "T1-Ch1", emoji: "🧬", title: "Brassages Intra- et Interchromosomiques" },
+      { id: "subduction", chapId: "T3-Ch2", emoji: "🌋", title: "Subduction Alpine & Faciès Métamorphiques" }
+    ];
+
+    // =========================================================================
+    // 2B. BASE DE DONNÉES DES TP RÉALISÉS & CAPACITÉS ECE (FICHE ECE 2025)
+    // =========================================================================
+    const ECE_TP_THEMES = [
+      {
+        id: "plantes",
+        label: "🌱 Plante sauvage → domestiquée",
+        badgeColor: "bg-emerald-600",
+        tps: [
+          { title: "Les surfaces d'échange de la plante", skills: "Observation d'épiderme et stomates (CT de feuille, préparation et observation microscopique), mesure de la surface foliaire (Mesurim)." },
+          { title: "Les systèmes conducteurs dans la plante", skills: "CT et CL de vaisseaux conducteurs (coupe de tissus, préparation et observation microscopique)." },
+          { title: "La croissance en longueur / en épaisseur", skills: "Observations œil nu et microscope (CL racine d'ail, tiges, coupe de chou de Bruxelles, CT de troncs et de tiges), réalisation graphique Excel." },
+          { title: "Géotropisme et phototropisme", skills: "Mise en place de graines en germination dans des boîtes gélosées." },
+          { title: "Croissance en épaisseur", skills: "Observation de rondelles de bois, CT de tiges au microscope." },
+          { title: "Localisation de la photosynthèse", skills: "Coloration de feuilles à l'eau iodée, observation à l'œil nu et au microscope." },
+          { title: "Les pigments chlorophylliens", skills: "Extraction de la chlorophylle brute, observation au spectromètre, chromatographie." },
+          { title: "Un oxydant indispensable au rejet d'O₂ (réaction de Hill)", skills: "Suivi EXAO du taux d'O₂." },
+          { title: "Des substances pour le port dressé", skills: "Coloration de la lignine / cellulose et observation de coupes fines à la loupe binoculaire.", notDone: true },
+          { title: "Les substances de réserve", skills: "Mise en évidence de divers types de matières organiques dans des organes végétaux, observation d'amyloplastes de pomme de terre." },
+          { title: "Organisation de la fleur et reproduction", skills: "Dissection florale, utilisation de la loupe binoculaire, CT d'anthère au microscope." },
+          { title: "Pollinisation", skills: "Mesure de la taille des grains de pollen avec oculaire micrométrique." },
+          { title: "Fruits et graines", skills: "Réalisation et observation de coupes." },
+          { title: "Domestication de la carotte", skills: "Comparaison macroscopique carotte sauvage/cultivée, mise en évidence (amidon, sucres, lignine, pigments), comparaison de séquences du gène Psy avec Anagène." },
+          { title: "Domestication du riz", skills: "Étude des différences relatives à la synthèse d'amidon entre riz collant et riz long." }
+        ]
+      },
+      {
+        id: "genetique",
+        label: "🧬 Génétique et évolution",
+        badgeColor: "bg-purple-600",
+        tps: [
+          { title: "Les mécanismes de la méiose", skills: "Observation microscopique d'anthères de Lis." },
+          { title: "Brassage inter- et intrachromosomique chez la drosophile", skills: "Utilisation de la loupe binoculaire, comptage avec Mesurim, réalisation de graphique-secteurs Excel." },
+          { title: "Un exemple de transfert viral de gène : la syncytine", skills: "Comparaison de séquences avec Anagène." }
+        ]
+      },
+      {
+        id: "climats",
+        label: "🌍 Les climats du passé",
+        badgeColor: "bg-sky-600",
+        tps: [
+          { title: "Les pollens", skills: "Observation microscopique, réalisation d'un diagramme pollinique à partir d'un fichier Excel." },
+          { title: "L'indice stomatique", skills: "Réalisation d'empreinte d'épiderme, comptage de stomates avec Mesurim, réalisation de graphique Excel." }
+        ]
+      },
+      {
+        id: "geologie",
+        label: "🪨 Passé géologique & Datations",
+        badgeColor: "bg-amber-600",
+        tps: [
+          { title: "Chronologie relative à différentes échelles", skills: "Observation de roches à l'œil nu et au microscope polarisant, lecture d'une carte géologique simplifiée." },
+          { title: "Intérêt des microfossiles", skills: "Observation de foraminifères à la loupe binoculaire, schématisation." },
+          { title: "Datation d'un granite par la méthode Rb/Sr", skills: "Réalisation d'une courbe isochrone avec Excel et affichage de l'équation." },
+          { title: "Indices tectoniques et minéralogiques de compressions", skills: "Modélisation Tectodidact, observation de gneiss et migmatite." },
+          { title: "Étude d'ophiolites et métamorphisme d'hydratation", skills: "Observation à l'œil nu de basalte, gabbro, serpentine et métagabbro à hornblende." },
+          { title: "Métamorphisme durant la subduction alpine", skills: "Observation à l'œil nu et au microscope polarisant de métagabbro à glaucophane et d'éclogite." },
+          { title: "Rifting : exemple du rift des Afars", skills: "Exploitation du logiciel Tectoglob." }
+        ]
+      },
+      {
+        id: "sante",
+        label: "🫀 Corps humain et santé",
+        badgeColor: "bg-rose-600",
+        tps: [
+          { title: "Réflexe myotatique", skills: "Mise en évidence avec dispositif EXAO." },
+          { title: "Dissection du nerf sciatique de grenouille", skills: "Dissection, dilacération et observation microscopique." },
+          { title: "Circuit neuronal du réflexe myotatique", skills: "Observation microscopique de moelle épinière et ganglions rachidiens." },
+          { title: "Intégration neuronale", skills: "Simulations avec les logiciels Somspat / Somtemp." },
+          { title: "Fonctionnement du récepteur synaptique de l'acétylcholine", skills: "Logiciel Rastop, mesure d'une distance." },
+          { title: "La commande motrice volontaire", skills: "Exploitation du logiciel EduAnatomist." },
+          { title: "Synthèse d'ATP et contraction musculaire", skills: "Expérimentation sur muscles d'huître." },
+          { title: "Oxydation cellulaire du glucose", skills: "Mise en évidence au bleu de méthylène (cellules de navet)." },
+          { title: "Lien entre respiration et nutriments disponibles", skills: "Suivi EXAO avec levures et glucose." },
+          { title: "Fermentation lactique dans le yaourt", skills: "Étude du pH et du taux de glucose." },
+          { title: "Fermentation alcoolique des levures", skills: "Suivi EXAO.", notDone: true },
+          { title: "Stockage et libération de glucose par le foie / le muscle", skills: "Protocole du foie lavé." },
+          { title: "Les îlots de Langerhans pancréatiques", skills: "Observation microscopique." },
+          { title: "Fonctionnement du récepteur à l'insuline", skills: "Identification du site actif avec Rastop." },
+          { title: "Manifestations du stress : test de Stroop", skills: "Suivi de la fréquence cardiaque." },
+          { title: "Zones cérébrales impliquées dans le stress", skills: "Exploitation du logiciel EduAnatomist." }
+        ]
+      }
+    ];
+
+    const ECE_SKILLS_CATEGORIES = [
+      {
+        title: "🧪 Techniques de manipulation",
+        items: [
+          "Chromatographie",
+          "Dissection florale",
+          "Dilacération de tissus",
+          "Coupes fines de tissus",
+          "Empreinte d'épiderme",
+          "Respect d'un protocole détaillé",
+          "Réalisation d'une préparation microscopique",
+          "Utilisation d'un modèle (tectonique, compression / extension)"
+        ]
+      },
+      {
+        title: "🔬 Techniques d'observation",
+        items: [
+          "Loupe binoculaire",
+          "Microscope optique (lame et oculaire micrométriques)",
+          "Microscope polarisant en LPNA et LPA (repérage des couleurs d'un minéral, structure cristallisée ou non)",
+          "Caméra et capture d'image, fonctions d'amélioration de l'image"
+        ]
+      },
+      {
+        title: "💻 Utilisation de logiciels",
+        items: [
+          "Tableur (Excel) : tableau de mesures, graphiques, équation de droite (coefficient directeur), formules simples",
+          "Anagène : comparaison de séquences",
+          "Rastop : visualisation d'acides aminés du site actif dans une macromolécule, mesure d'une distance",
+          "Mesurim : comptages, mesures de surface",
+          "EduAnatomist : IRM anatomique (AVC) et IRMf (cartes motrices)",
+          "EXAO : activité électrique d'un muscle, suivi de teneur en O₂, CO₂, éthanol...",
+          "Tectoglob : affichage des paramètres géologiques, réalisation de coupes"
+        ]
+      },
+      {
+        title: "📊 Techniques de communication",
+        items: [
+          "Dessin d'observation / schématisation",
+          "Capture d'images légendée",
+          "Graphiques",
+          "Tableaux",
+          "Traitement de texte"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. BASE COMPLÈTE DES 16 CHAPITRES (RÉSUMÉS, CONCEPTS, ARGUMENTS, QUIZ)
+    // =========================================================================
+    const CHAPTERS = [
+      {
+        id: "T1-Ch1",
+        theme: "T1",
+        title: "Origine du génotype des individus",
+        subtitle: "Méiose, brassages intra/interchromosomiques, fécondation et anomalies",
+        animId: "meiosis",
+        summary: [
+          "La méiose comporte deux divisions successives précédées d'une seule réplication : elle permet de passer d'une cellule diploïde (2n) à quatre cellules haploïdes (n).",
+          "En Prophase I, les chromosomes homologues s'apparient et échangent des fragments de chromatides au niveau de chiasmas : c'est le brassage intrachromosomique (crossing-over).",
+          "En Anaphase I, la séparation aléatoire et indépendante des paires de chromosomes homologues réalise le brassage interchromosomique (2ⁿ combinaisons possibles).",
+          "La fécondation réunit au hasard deux gamètes haploïdes, amplifiant considérablement la diversité génétique. Des anomalies (non-disjonction, crossing-over inégal) créent des trisomies ou des familles multigéniques."
+        ],
+        bacTip: "Dans un croisement-test (F1 × double récessif) : 4 phénotypes à 25 % chacun = gènes indépendants (brassage interchromosomique). 2 phénotypes parentaux majoritaires + 2 recombinés minoritaires = gènes liés (brassage intrachromosomique).",
+        concepts: [
+          { title: "Brassage intrachromosomique", def: "Échange réciproque de segments de chromatides entre chromosomes homologues (crossing-over) lors de la Prophase I, produisant des chromatides recombinées." },
+          { title: "Brassage interchromosomique", def: "Migration aléatoire et indépendante des chromosomes homologues de chaque paire vers les pôles en Anaphase I." },
+          { title: "Croisement-test (Test-cross)", def: "Croisement d'un individu hétérozygote F1 avec un homozygote double récessif permettant de lire directement les proportions des gamètes produits par F1." },
+          { title: "Crossing-over inégal & Non-disjonction", def: "Accidents de méiose à l'origine de duplications géniques (familles multigéniques) ou d'aneuploïdies (trisomie 21, monosomie)." }
+        ],
+        arguments: [
+          { title: "Test-cross drosophiles (gènes indépendants)", detail: "4 phénotypes équiprobables (25 % chacun) prouvent la séparation indépendante de deux paires de chromosomes en Anaphase I." },
+          { title: "Test-cross drosophiles (gènes liés)", detail: "Majorité de phénotypes parentaux (~85 %) et minorité de recombinés (~15 %) démontrent l'existence de crossing-over en Prophase I." },
+          { title: "Observation microscopique d'anthères de Lis", detail: "Visualisation directe des stades de la méiose (chiasmas en Prophase I, séparation des homologues en Anaphase I, tétrade haploïde)." },
+          { title: "Caryotype d'une trisomie 21", detail: "Trois chromosomes 21 résultent d'une non-disjonction en Anaphase I ou II lors de la gamétogenèse." }
+        ],
+        quiz: [
+          { q: "À quel stade de la méiose se déroule le brassage intrachromosomique ?", opts: ["Prophase I", "Métaphase II", "Anaphase I", "Télophase II"], ans: 0, exp: "Les crossing-over ont lieu lors de l'appariement des chromosomes homologues en Prophase I." },
+          { q: "Un croisement-test donne 25 %, 25 %, 25 %, 25 % de phénotypes. Que conclure ?", opts: ["Les deux gènes sont indépendants", "Les deux gènes sont liés sans crossing-over", "Il y a eu une non-disjonction", "Les allèles sont codominants"], ans: 0, exp: "L'équiprobabilité des 4 phénotypes traduit un brassage interchromosomique sur 2 paires différentes." },
+          { q: "Combien de combinaisons chromosomiques le brassage interchromosomique produit-il chez une espèce à 2n = 6 ?", opts: ["8 combinaisons (2³)", "6 combinaisons", "3 combinaisons", "64 combinaisons"], ans: 0, exp: "Avec n = 3 paires, le nombre de combinaisons est 2ⁿ = 2³ = 8." },
+          { q: "Quelle anomalie de méiose est à l'origine d'une duplication de gène ?", opts: ["Un crossing-over inégal", "Une non-disjonction en Anaphase II", "Une absence de réplication", "Une fécondation polyspermique"], ans: 0, exp: "Un décalage lors de l'appariement en Prophase I provoque un crossing-over inégal créant un chromosome à deux copies." },
+          { q: "Que sépare l'Anaphase I de la méiose ?", opts: ["Les chromosomes homologues", "Les chromatides sœurs", "Les enveloppes nucléaires", "Les centrioles uniquement"], ans: 0, exp: "L'Anaphase I sépare les chromosomes homologues (division réductionnelle) ; l'Anaphase II sépare les chromatides sœurs." }
+        ]
+      },
+      {
+        id: "T1-Ch2",
+        theme: "T1",
+        title: "Complexification des génomes",
+        subtitle: "Transferts horizontaux, endosymbioses et polyploïdisation",
+        summary: [
+          "La diversification des génomes ne passe pas uniquement par la reproduction sexuée verticale : des transferts horizontaux d'ADN ont lieu entre espèces différentes (bactéries, virus, eucaryotes).",
+          "Chez les mammifères, le gène de la syncytine, indispensable à la formation du placenta, provient de l'intégration d'un rétrovirus ancestral dans le génome.",
+          "L'endosymbiose de bactéries ancestrales (protéobactérie → mitochondrie ; cyanobactérie → chloroplaste) explique la présence d'ADN circulaire propre dans ces organites.",
+          "La polyploïdisation (hybridation suivie d'un doublement chromosomique) est un moteur majeur de diversification chez les végétaux (blé tendre hexaploïde)."
+        ],
+        bacTip: "Si deux espèces très éloignées phylogénétiquement partagent une séquence génétique quasi identique, pensez immédiatement à un transfert horizontal de gène !",
+        concepts: [
+          { title: "Transfert horizontal de gène", def: "Transmission de matériel génétique entre deux organismes sans lien de filiation (conjugaison bactérienne, infection virale)." },
+          { title: "Gène de la syncytine", def: "Gène d'origine rétrovirale intégré chez l'ancêtre des mammifères placentaires, permettant la fusion cellulaire du placenta." },
+          { title: "Théorie endosymbiotique", def: "Intégration durable de bactéries aérobies (mitochondries) et photosynthétiques (chloroplastes) dans une cellule hôte eucaryote." },
+          { title: "Polyploïdisation", def: "Multiplication du nombre de lots chromosomiques (souvent après hybridation), rendant l'hybride fertile et créant une nouvelle espèce." }
+        ],
+        arguments: [
+          { title: "Comparaison Anagène de la syncytine", detail: "Forte similitude de séquence entre la syncytine humaine et la protéine d'enveloppe Env d'un rétrovirus." },
+          { title: "Résistance bactérienne aux antibiotiques", detail: "Transfert rapide de plasmides de résistance par conjugaison entre souches bactériennes différentes." },
+          { title: "Arguments de l'endosymbiose", detail: "Mitochondries et chloroplastes possèdent une double membrane, un ADN circulaire de type procaryote et des ribosomes propres." },
+          { title: "Origine du blé tendre cultivé", detail: "Issu de deux hybridations successives suivies de polyploïdisations (génome hexaploïde 6n = 42)." }
+        ],
+        quiz: [
+          { q: "Quelle est l'origine évolutive du gène de la syncytine chez les mammifères ?", opts: ["Un transfert horizontal d'origine rétrovirale", "Une duplication du gène de l'hémoglobine", "Une endosymbiose bactérienne", "Une polyploïdisation"], ans: 0, exp: "La syncytine dérive d'un gène d'enveloppe d'un rétrovirus intégré dans la lignée germinale." },
+          { q: "Quel indice soutient l'origine endosymbiotique des chloroplastes ?", opts: ["Présence d'une double membrane et d'un ADN circulaire", "Absence totale d'ADN", "Présence d'un noyau interne", "Synthèse de cellulose"], ans: 0, exp: "Double membrane, ADN circulaire et division autonome rappellent les cyanobactéries." },
+          { q: "Pourquoi la polyploïdisation rend-elle un hybride végétal fertile ?", opts: ["Chaque chromosome retrouve un homologue pour s'apparier en méiose", "Elle supprime la méiose", "Elle empêche la pollinisation", "Elle divise par deux le nombre de gènes"], ans: 0, exp: "Le doublement chromosomique restaure des paires d'homologues indispensables à la Prophase I." },
+          { q: "Comment les bactéries échangent-elles fréquemment des gènes de résistance aux antibiotiques ?", opts: ["Par transfert horizontal de plasmides", "Par crossing-over en Prophase I", "Par fécondation interne", "Par endosymbiose"], ans: 0, exp: "La conjugaison bactérienne transfère des plasmides d'une bactérie à une autre." },
+          { q: "Qu'est-ce qu'une famille multigénique ?", opts: ["Un ensemble de gènes issus de duplications et mutations d'un gène ancestral", "Un ensemble de gènes acquis par virus", "Un chromosome supplémentaire", "Un gène présent sur un plasmide"], ans: 0, exp: "Duplications suivies de mutations indépendantes engendrent des gènes homologues (ex : globines)." }
+        ]
+      },
+      {
+        id: "T1-Ch3",
+        theme: "T1",
+        title: "Évolution des génomes dans les populations",
+        subtitle: "Modèle de Hardy-Weinberg, sélection naturelle et dérive génétique",
+        summary: [
+          "Le modèle théorique de Hardy-Weinberg prédit que les fréquences alléliques (p, q) et génotypiques (p², 2pq, q²) restent constantes d'une génération à l'autre dans une population idéale.",
+          "Les conditions de Hardy-Weinberg sont : effectif infini, panmixie (accouplements aléatoires), absence de mutations, absence de migrations et absence de sélection naturelle.",
+          "Dans la nature, ces conditions ne sont jamais toutes réunies : les populations évoluent sous l'effet de la sélection naturelle (avantage reproductif) et de la dérive génétique (aléatoire, d'autant plus forte que l'effectif est petit).",
+          "L'isolement reproducteur (géographique ou comportemental) conduit à la spéciation."
+        ],
+        bacTip: "Si les fréquences génotypiques observées s'écartent significativement de p², 2pq, q², c'est qu'au moins une force évolutive (sélection, dérive, migration ou non-panmixie) agit sur la population.",
+        concepts: [
+          { title: "Équilibre de Hardy-Weinberg", def: "Modèle mathématique où p + q = 1 et les fréquences génotypiques valent f(AA)=p², f(Aa)=2pq et f(aa)=q²." },
+          { title: "Sélection naturelle", def: "Tri non aléatoire des allèles : les individus mieux adaptés survivent et se reproduisent davantage." },
+          { title: "Dérive génétique", def: "Fluctuation aléatoire des fréquences alléliques au fil des générations, très marquée dans les populations de faible effectif." },
+          { title: "Spéciation", def: "Formation de nouvelles espèces suite à l'interruption durable des échanges génétiques entre deux populations." }
+        ],
+        arguments: [
+          { title: "Phalène du bouleau (sélection naturelle)", detail: "Augmentation de la fréquence de la forme sombre sur troncs noircis par la pollution, puis inversion après dépollution." },
+          { title: "Effet fondateur sur une île", detail: "Une petite population isolée perd rapidement certains allèles par dérive génétique (appauvrissement génétique)." },
+          { title: "Drépanocytose et paludisme", detail: "L'avantage sélectif des hétérozygotes (HbA/HbS) face au paludisme maintient l'allèle HbS à une fréquence élevée." },
+          { title: "Écart à Hardy-Weinberg", detail: "Un déficit d'hétérozygotes dans une population révèle souvent de la consanguinité (absence de panmixie)." }
+        ],
+        quiz: [
+          { q: "Dans une population à l'équilibre de Hardy-Weinberg, si p = 0,7, quelle est la fréquence des hétérozygotes 2pq ?", opts: ["0,42", "0,49", "0,09", "0,21"], ans: 0, exp: "q = 1 - 0,7 = 0,3, donc 2pq = 2 × 0,7 × 0,3 = 0,42." },
+          { q: "Dans quelle situation la dérive génétique a-t-elle l'effet le plus fort ?", opts: ["Dans une population de très faible effectif", "Dans une population infinie", "Uniquement en cas de mutation", "Uniquement chez les plantes"], ans: 0, exp: "Plus l'effectif est petit, plus les fluctuations aléatoires des fréquences alléliques sont rapides." },
+          { q: "Laquelle de ces conditions N'EST PAS requise pour l'équilibre de Hardy-Weinberg ?", opts: ["Une sélection naturelle intense", "Un effectif infini", "Des accouplements aléatoires (panmixie)", "L'absence de migrations"], ans: 0, exp: "L'équilibre suppose précisément l'absence de sélection naturelle." },
+          { q: "Qu'est-ce que la panmixie ?", opts: ["Des accouplements effectués au hasard", "La fusion de deux espèces", "Une mutation ponctuelle", "La sélection sexuelle stricte"], ans: 0, exp: "Panmixie signifie que chaque individu a la même probabilité de s'accoupler avec n'importe quel partenaire." },
+          { q: "Comment débute généralement une spéciation ?", opts: ["Par un isolement reproducteur entre deux populations", "Par une hausse de la panmixie", "Par l'équilibre de Hardy-Weinberg", "Par une mitose"], ans: 0, exp: "L'arrêt des flux génétiques permet aux populations de diverger génétiquement jusqu'à ne plus pouvoir se reproduire entre elles." }
+        ]
+      },
+      {
+        id: "T2-Ch1",
+        theme: "T2",
+        title: "Datation relative et datation absolue",
+        subtitle: "Principes stratigraphiques, microfossiles et radiochronologie",
+        summary: [
+          "La datation relative permet d'ordonner chronologiquement des roches et événements géologiques grâce aux principes de superposition, recoupement, inclusion et identité paléontologique.",
+          "Un bon fossile stratigraphique (ex : foraminifères, ammonites) a une grande répartition géographique, une existence géologique courte et une forte abondance.",
+          "La datation absolue (radiochronologie) mesure la désintégration d'un isotope père radioactif (P) en isotope fils radiogénique (F) dans un minéral fermé depuis sa cristallisation.",
+          "La méthode Rubidium-Strontium (⁸⁷Rb → ⁸⁷Sr) utilise une droite isochrone dont la pente a = e^(λt) - 1 permet de calculer l'âge t de la roche sans connaître la quantité initiale de ⁸⁷Sr."
+        ],
+        bacTip: "Attention aux unités : la constante de désintégration λ est souvent donnée en an⁻¹ (ex : 1,42×10⁻¹¹ an⁻¹) ; l'âge calculé t = ln(a + 1) / λ est alors en années (divisez par 10⁶ pour des Ma).",
+        concepts: [
+          { title: "Principe de recoupement", def: "Toute structure géologique (faille, pluton, filon, surface d'érosion) qui en recoupe une autre lui est postérieure." },
+          { title: "Fossile stratigraphique", def: "Fossile à répartition géographique vaste et durée d'existence courte permettant de corréler et dater des couches sédimentaires." },
+          { title: "Fermeture du système", def: "Moment où un minéral cristallise et n'échange plus d'isotopes avec l'extérieur : le chronomètre radioactif démarre (t = 0)." },
+          { title: "Droite isochrone Rb/Sr", def: "Droite reliant différents minéraux d'une même roche dans le repère (⁸⁷Sr/⁸⁶Sr) en fonction de (⁸⁷Rb/⁸⁶Sr) ; sa pente donne l'âge t." }
+        ],
+        arguments: [
+          { title: "Observation de foraminifères (loupe binoculaire)", detail: "Permet de situer précisément une couche dans l'échelle stratigraphique (ex : crise Crétacé-Paléogène)." },
+          { title: "Inclusion d'un minéral dans un autre", detail: "Au microscope polarisant, un cristal inclus dans un cristal hôte s'est formé avant lui (principe d'inclusion)." },
+          { title: "Courbe isochrone d'un granite (Excel)", detail: "Le coefficient directeur a de la droite (⁸⁷Sr/⁸⁶Sr) = f(⁸⁷Rb/⁸⁶Sr) donne l'âge absolu de cristallisation du granite." },
+          { title: "Carte géologique simplifiée", detail: "Une faille qui décale une couche sédimentaire mais est recouverte par une couche plus récente est encadrée dans le temps." }
+        ],
+        quiz: [
+          { q: "Une faille recoupe les couches A et B mais s'arrête sous la couche C. Quand la faille s'est-elle formée ?", opts: ["Après B et avant C", "Avant A", "Après C", "En même temps que A"], ans: 0, exp: "Par recoupement, la faille est postérieure à B et antérieure à C qui la recouvre." },
+          { q: "Quelle est la caractéristique essentielle d'un bon fossile stratigraphique ?", opts: ["Grande extension géographique et faible durée d'existence", "Très longue durée d'existence", "Présence dans une seule région", "Absence de squelette"], ans: 0, exp: "Une courte durée d'existence assure une datation précise, et une large répartition permet de corréler des bassins éloignés." },
+          { q: "Dans la méthode Rb/Sr, que représente le coefficient directeur a de la droite isochrone ?", opts: ["e^(λt) - 1", "λ × t uniquement", "La masse initiale de Rb", "La demi-vie T"], ans: 0, exp: "L'équation de la droite isochrone a pour pente a = e^(λt) - 1, d'où t = ln(a + 1) / λ." },
+          { q: "À quoi sert l'isotope stable ⁸⁶Sr dans la méthode Rb/Sr ?", opts: ["D'isotope de référence pour normaliser les mesures", "D'isotope père radioactif", "À accélérer la désintégration", "À mesurer la température"], ans: 0, exp: "⁸⁶Sr est stable et non radiogénique ; on rapporte ⁸⁷Rb et ⁸⁷Sr à ⁸⁶Sr." },
+          { q: "Si un cristal de biotite est inclus dans un cristal de feldspath, lequel est le plus ancien ?", opts: ["La biotite", "Le feldspath", "Ils ont exactement le même âge", "On ne peut pas le savoir"], ans: 0, exp: "Selon le principe d'inclusion, un élément inclus dans un autre lui est antérieur." }
+        ]
+      },
+      {
+        id: "T3-Ch1",
+        theme: "T3",
+        title: "Traces du passé mouvementé de la Terre",
+        subtitle: "Rifting, marges passives, ophiolites et métamorphisme hydrothermal",
+        summary: [
+          "Les anciens océans disparus laissent des lambeaux de lithosphère océanique charriés dans les chaînes de montagnes : ce sont les ophiolites (péridotite serpentinisée, gabbro, basalte en coussins).",
+          "En s'éloignant de la dorsale, la lithosphère océanique se refroidit et s'hydrate au contact de l'eau de mer : le gabbro se transforme en métagabbro à hornblende puis à chlorite et actinote (faciès schiste vert).",
+          "Avant l'ouverture d'un océan, la croûte continentale s'étire lors du rifting (ex : rift des Afars), formant des blocs basculés délimités par des failles normales.",
+          "Les marges passives conservent ces blocs basculés recouverts de sédiments syn-rift et post-rift."
+        ],
+        bacTip: "Distinguez bien le métamorphisme hydrothermal (basse pression, hydratation près de la dorsale → faciès schiste vert) du métamorphisme de subduction (haute pression, déshydratation → schiste bleu / éclogite).",
+        concepts: [
+          { title: "Complexe ophiolitique", def: "Lambeau de lithosphère océanique (péridotite, gabbro, basalte en coussins) préservé au sein d'une chaîne de montagnes." },
+          { title: "Métamorphisme hydrothermal", def: "Transformation à l'état solide du gabbro par hydratation et refroidissement près de la dorsale (apparition de hornblende, chlorite, actinote)." },
+          { title: "Rifting continental", def: "Amincissement et fracturation en extension de la lithosphère continentale (failles normales, blocs basculés, volcanisme)." },
+          { title: "Marge passive", def: "Zone de transition entre croûte continentale et croûte océanique marquée par d'anciens blocs basculés et des sédiments épais." }
+        ],
+        arguments: [
+          { title: "Ophiolite du Chenaillet (Alpes)", detail: "Superposition de péridotites serpentinisées, gabbros et basaltes en coussins témoignant d'un ancien océan alpin." },
+          { title: "Métagabbro à hornblende (microscope)", detail: "Auréole de hornblende verte autour du pyroxène prouvant une réaction d'hydratation (Plagioclase + Pyroxène + H₂O → Hornblende)." },
+          { title: "Rift des Afars (Tectoglob)", detail: "Fossé d'effondrement actif avec failles normales et amincissement crustal illustrant la naissance d'un océan." },
+          { title: "Profil sismique de marge passive", detail: "Sédiments en éventail (syn-rift) déposés pendant le basculement des blocs sur des failles normales." }
+        ],
+        quiz: [
+          { q: "Quelle roche constitue la base d'une séquence ophiolitique ?", opts: ["La péridotite (souvent serpentinisée)", "Le granite", "Le gneiss", "Le calcaire"], ans: 0, exp: "De bas en haut : péridotite (manteau), gabbro, puis basalte en coussins." },
+          { q: "Quel type de faille caractérise un contexte d'extension (rifting) ?", opts: ["Des failles normales", "Des failles inverses", "Des plis couchés", "Des nappes de charriage"], ans: 0, exp: "L'extension fracturant la croûte forme des failles normales et des blocs basculés." },
+          { q: "Que prouve la présence de basalte en coussins (pillow lavas) dans les Alpes ?", opts: ["Un volcanisme sous-marin d'un ancien océan", "Une éruption explosive continentale", "Une collision immédiate", "Un impact météoritique"], ans: 0, exp: "Les pillow lavas se forment lors du refroidissement brutal de lave basaltique sous l'eau." },
+          { q: "Quel minéral témoigne du métamorphisme hydrothermal d'un gabbro près de la dorsale ?", opts: ["La hornblende (puis chlorite/actinote)", "Le glaucophane", "Le grenat et la jadéite", "La muscovite"], ans: 0, exp: "L'hydratation à BP-MT forme de la hornblende puis des minéraux du faciès schiste vert (chlorite, actinote)." },
+          { q: "Que sont des sédiments syn-rift ?", opts: ["Des sédiments déposés en éventail pendant le jeu des failles normales", "Des sédiments déposés avant le rifting", "Des roches magmatiques", "Des roches métamorphiques HP"], ans: 0, exp: "Leur géométrie en éventail enregistre le basculement contemporain des blocs." }
+        ]
+      },
+      {
+        id: "T3-Ch2",
+        theme: "T3",
+        title: "Subduction et collision continentale",
+        subtitle: "Métamorphisme HP-BT, épaississement crustal et chaînes de montagnes",
+        animId: "subduction",
+        summary: [
+          "En vieillissant, la lithosphère océanique refroidit, s'épaissit et devient plus dense que l'asthénosphère : elle plonge alors par subduction.",
+          "Durant la subduction, les métagabbros subissent un métamorphisme de Haute Pression – Basse Température (HP-BT) et se déshydratent : Schiste vert → Schiste bleu (glaucophane) → Éclogite (grenat + jadéite).",
+          "L'eau libérée par cette déshydratation abaisse le point de fusion de la péridotite du manteau sus-jacent, déclenchant le magmatisme des zones de subduction.",
+          "Lorsque l'océan est totalement fermé, la collision de deux lithosphères continentales produit un raccourcissement (plis, failles inverses, nappes de charriage) et un épaississement crustal (racine crustale + relief)."
+        ],
+        bacTip: "Mémorisez la séquence minéralogique HP-BT de subduction : Chlorite/Actinote (Schiste vert) → Glaucophane (Schiste bleu) → Grenat + Jadéite (Éclogite).",
+        concepts: [
+          { title: "Faciès Schiste bleu", def: "Faciès métamorphique HP-BT caractérisé par l'apparition de glaucophane (minéral bleu) lors de l'enfouissement en subduction." },
+          { title: "Faciès Éclogite", def: "Faciès de très haute pression caractérisé par l'association grenat (rouge) + jadéite (verte), prouvant une subduction profonde (> 50 km)." },
+          { title: "Racine crustale", def: "Épaississement de la croûte continentale en profondeur (Moho jusqu'à 50–70 km) compensant par isostasie le relief des montagnes." },
+          { title: "Indices tectoniques de compression", def: "Plis, failles inverses et nappes de charriage résultant du raccourcissement horizontal lors de la collision." }
+        ],
+        arguments: [
+          { title: "Métagabbro à glaucophane (Queyras)", detail: "Observation en LPNA/LPA de glaucophane bleu entourant d'anciens minéraux : preuve d'une subduction alpine." },
+          { title: "Éclogite du Mont Viso", detail: "Présence de grenat et jadéite indiquant un enfouissement à plus de 50 km de profondeur puis une exhumation." },
+          { title: "Modélisation Tectodidact", detail: "La compression horizontale de couches provoque la formation de failles inverses, de plis et d'un épaississement." },
+          { title: "Gneiss et migmatites", detail: "Roches de la croûte continentale profondément enfouie témoignant d'un métamorphisme HT-HP et d'un début de fusion partielle." }
+        ],
+        quiz: [
+          { q: "Quelle est la cause motrice principale de la subduction d'une lithosphère océanique ?", opts: ["L'augmentation de sa densité qui dépasse celle de l'asthénosphère", "L'érosion des continents", "La poussée du vent", "La fusion du noyau"], ans: 0, exp: "En vieillissant et refroidissant, le manteau lithosphérique s'épaissit et rend la plaque plus dense que l'asthénosphère." },
+          { q: "Quels minéraux caractérisent le faciès Éclogite ?", opts: ["Grenat et jadéite", "Chlorite et actinote", "Quartz et calcite", "Olivine et feldspath"], ans: 0, exp: "Grenat + jadéite signent les conditions de très haute pression et basse température de la subduction profonde." },
+          { q: "Quel est le rôle de l'eau libérée par les roches en subduction ?", opts: ["Elle permet la fusion partielle de la péridotite du manteau sus-jacent", "Elle refroidit la croûte continentale", "Elle empêche tout volcanisme", "Elle forme des failles normales"], ans: 0, exp: "L'hydratation abaisse la température de solidus de la péridotite, générant des magmas de subduction." },
+          { q: "Quel indice tectonique témoigne d'une collision continentale ?", opts: ["Failles inverses, plis et nappes de charriage", "Failles normales et blocs basculés", "Basaltes en coussins uniquement", "Dorsales rapides"], ans: 0, exp: "La collision est un régime compressif qui raccourcit et épaissit la croûte." },
+          { q: "Dans quel ordre se succèdent les faciès lors de la subduction ?", opts: ["Schiste vert → Schiste bleu → Éclogite", "Éclogite → Schiste vert → Schiste bleu", "Schiste bleu → Éclogite → Schiste vert", "Granite → Basalte → Gabbro"], ans: 0, exp: "La pression augmente progressivement avec la profondeur le long du panneau plongeant." }
+        ]
+      },
+      {
+        id: "T4-Ch1",
+        theme: "T4",
+        title: "Organisation fonctionnelle des plantes",
+        subtitle: "Surfaces d'échange, vaisseaux conducteurs, croissance et tropismes",
+        summary: [
+          "Organismes fixés, les plantes développent de vastes surfaces d'échange avec l'atmosphère (feuilles riches en stomates régulant les échanges de CO₂ et la transpiration) et avec le sol (poils absorbants et mycorhizes).",
+          "Deux systèmes conducteurs assurent les échanges entre organes : le xylème (cellules mortes lignifiées) conduit la sève brute (eau + ions) des racines aux feuilles ; le phloème (cellules vivantes) transporte la sève élaborée (sucres) vers les organes puits.",
+          "La croissance en longueur s'effectue grâce aux méristèmes apicaux (divisions cellulaires puis élongation) sous contrôle hormonal, notamment l'auxine.",
+          "La répartition inégale de l'auxine oriente la croissance face aux facteurs environnementaux : phototropisme (vers la lumière) et gravitropisme."
+        ],
+        bacTip: "N'oubliez pas le moteur de la montée de sève brute dans le xylème : l'évapotranspiration foliaire crée une dépression qui aspire la colonne d'eau de proche en proche !",
+        concepts: [
+          { title: "Stomates & Poils absorbants", def: "Structures maximisant respectivement les échanges gazeux (CO₂ / H₂O) dans les feuilles et l'absorption hydro-minérale dans le sol." },
+          { title: "Xylème vs Phloème", def: "Xylème : vaisseaux morts lignifiés conduisant la sève brute ascendante. Phloème : tubes criblés vivants conduisant la sève élaborée." },
+          { title: "Méristèmes & Élongation", def: "Zones de mitoses actives (apex racinaire et caulinaire) suivies d'une zone d'élongation cellulaire responsable de la croissance." },
+          { title: "Auxine & Phototropisme", def: "Hormone végétale migrant vers la face ombragée d'une tige, y stimulant l'élongation cellulaire et courbant la tige vers la lumière." }
+        ],
+        arguments: [
+          { title: "Observation d'épiderme foliaire (Mesurim)", detail: "Présence de nombreux stomates (deux cellules de garde entourant un ostiole) ajustant leur ouverture selon l'hydratation." },
+          { title: "Coupe transversale de tige (coloration carmin-vert d'iode)", detail: "Xylème coloré en vert (parois lignifiées) et phloème en rose (parois cellulosiques)." },
+          { title: "Expériences historiques sur coléoptiles (Boysen-Jensen / Went)", detail: "Un bloc de gélose imprégné d'auxine provoque la courbure d'un coléoptile décapité : preuve du messager chimique." },
+          { title: "Mycorhizes symbiotiques", detail: "L'association racines-champignons multiplie la surface d'absorption de l'eau et des sels minéraux contre des sucres." }
+        ],
+        quiz: [
+          { q: "Quel tissu conduit la sève brute (eau et ions minéraux) des racines vers les feuilles ?", opts: ["Le xylème", "Le phloème", "L'épiderme", "Le parenchyme palissadique"], ans: 0, exp: "Le xylème, formé de cellules mortes aux parois lignifiées, assure le transport ascendant de la sève brute." },
+          { q: "Pourquoi une tige se courbe-t-elle vers une source de lumière latérale ?", opts: ["L'auxine s'accumule du côté ombragé et y stimule l'élongation cellulaire", "L'auxine détruit les cellules éclairées", "Le phloème se contracte", "Les stomates s'ouvrent d'un seul côté"], ans: 0, exp: "La face ombragée s'allonge plus vite que la face éclairée, courbant la tige vers la lumière." },
+          { q: "Quel est le rôle principal des stomates foliaires ?", opts: ["Réguler l'entrée de CO₂ et la sortie de vapeur d'eau", "Absorber les ions du sol", "Produire du pollen", "Conduire la sève élaborée"], ans: 0, exp: "Les stomates réalisent un compromis entre entrée de CO₂ (photosynthèse) et limitation des pertes d'eau." },
+          { q: "De quoi est composée la sève élaborée circulant dans le phloème ?", opts: ["D'eau et de matière organique (saccharose, acides aminés)", "Uniquement d'eau et de sels minéraux", "De chlorophylle", "De dioxygène gazeux"], ans: 0, exp: "La sève élaborée distribue les produits de la photosynthèse vers les organes consommateurs et de réserve." },
+          { q: "Où se situent les méristèmes assurant la croissance en longueur ?", opts: ["À l'extrémité des tiges et des racines (apex)", "Dans les pétales uniquement", "Dans les vaisseaux morts du xylème", "Dans la cuticule"], ans: 0, exp: "Les méristèmes apicaux caulinaires et racinaires sont le siège des divisions cellulaires." }
+        ]
+      },
+      {
+        id: "T4-Ch2",
+        theme: "T4",
+        title: "La plante, productrice de matière organique",
+        subtitle: "Photosynthèse, pigments, phase photochimique et cycle de Calvin",
+        animId: "photosynthesis",
+        summary: [
+          "Les végétaux chlorophylliens sont autotrophes : ils convertissent l'énergie lumineuse en énergie chimique (molécules organiques) dans les chloroplastes.",
+          "Les pigments chlorophylliens (chlorophylles a et b, caroténoïdes) absorbent surtout les radiations bleues et rouges (et reflètent le vert).",
+          "Phase photochimique (membrane des thylakoïdes) : la lumière excite la chlorophylle, entraîne la photolyse de l'eau (libérant O₂ et électrons), réduit des transporteurs (R → RH₂) et produit de l'ATP.",
+          "Phase chimique / Cycle de Calvin (stroma) : la RubisCO fixe le CO₂ en utilisant l'ATP et le RH₂ produits précédemment pour synthétiser des glucides (glucose, amidon, saccharose)."
+        ],
+        bacTip: "Les deux phases sont couplées ! Sans lumière, plus d'ATP ni de RH₂, donc le cycle de Calvin s'arrête rapidement même si le CO₂ est présent.",
+        concepts: [
+          { title: "Spectre d'absorption & d'action", def: "Les longueurs d'onde absorbées par la chlorophylle (bleu ~440 nm et rouge ~660 nm) correspondent aux pics d'efficacité photosynthétique." },
+          { title: "Phase photochimique (Thylakoïde)", def: "Oxydation de l'eau (2 H₂O → O₂ + 4 H⁺ + 4 e⁻), réduction de R en RH₂ et phosphorylation d'ADP en ATP grâce à l'ATP synthase." },
+          { title: "Cycle de Calvin (Stroma)", def: "Fixation du CO₂ sur le RuBP par l'enzyme RubisCO et réduction en trioses phosphates grâce à l'ATP et au RH₂." },
+          { title: "Devenir des produits", def: "Les glucides alimentent la croissance (cellulose, lignine), la respiration, le transport (saccharose) et les réserves (amidon dans les amyloplastes)." }
+        ],
+        arguments: [
+          { title: "Réaction de Hill (EXAO)", detail: "Des chloroplastes isolés éclairés ne rejettent de l'O₂ qu'en présence d'un oxydant accepteur d'électrons (réactif de Hill), prouvant le couplage redox." },
+          { title: "Chromatographie des pigments", detail: "Séparation de 4 bandes (chlorophylle b, chlorophylle a, xanthophylles, carotènes) montrant la diversité pigmentaire." },
+          { title: "Expérience de Calvin & Benson (¹⁴CO₂)", detail: "Le carbone radioactif apparaît d'abord dans l'APG (3C) puis dans le RuBP et les hexoses : mise en évidence du cycle de Calvin." },
+          { title: "Test à l'eau iodée sur feuille", detail: "Seules les zones vertes et éclairées se colorent en bleu-noir, prouvant la synthèse d'amidon dépendante de la lumière et de la chlorophylle." }
+        ],
+        quiz: [
+          { q: "D'où provient le dioxygène (O₂) rejeté lors de la photosynthèse ?", opts: ["De la photolyse de l'eau (H₂O)", "De la coupure du CO₂", "De la dégradation du glucose", "De l'ATP synthase"], ans: 0, exp: "Expérience de Ruben et Kamen avec H₂¹⁸O : l'O₂ libéré provient exclusivement de l'oxydation de l'eau." },
+          { q: "Dans quel compartiment du chloroplaste se déroule le cycle de Calvin ?", opts: ["Le stroma", "La lumière du thylakoïde", "Le cytoplasme", "La vacuole"], ans: 0, exp: "La phase photochimique a lieu dans les thylakoïdes et la phase chimique (Calvin) dans le stroma." },
+          { q: "Quelles molécules produites en phase photochimique alimentent le cycle de Calvin ?", opts: ["ATP et transporteurs réduits (RH₂ / NADPH)", "O₂ et glucose", "CO₂ et amidon", "H₂O et chlorophylle"], ans: 0, exp: "Le cycle de Calvin consomme l'ATP et le pouvoir réducteur RH₂ produits à la lumière." },
+          { q: "Quel est le rôle de la RubisCO ?", opts: ["Fixer le CO₂ sur le RuBP au début du cycle de Calvin", "Absorber les photons rouges", "Synthétiser l'ATP dans le thylakoïde", "Ouvrir les stomates"], ans: 0, exp: "La RubisCO catalyse la fixation du carbone minéral (CO₂) en carbone organique." },
+          { q: "Quelles radiations lumineuses sont les mieux absorbées par la chlorophylle ?", opts: ["Le bleu et le rouge", "Le vert uniquement", "L'infrarouge", "Le jaune uniquement"], ans: 0, exp: "La chlorophylle absorbe dans le bleu et le rouge et renvoie le vert, d'où la couleur des feuilles." }
+        ]
+      },
+      {
+        id: "T4-Ch3",
+        theme: "T4",
+        title: "Reproduction des plantes et domestication",
+        subtitle: "Totipotence, fleur, pollinisation, graines et sélection artificielle",
+        summary: [
+          "Les plantes se reproduisent de façon asexuée (clonage naturel : stolons, tubercules, bouturage) grâce à la totipotence de leurs cellules, ou sexuée via la fleur.",
+          "La fleur comporte des pièces stériles (sépales, pétales) et fertiles (étamines produisant le pollen, pistil contenant les ovules). La pollinisation (vent ou animaux) conduit à la fécondation puis à la formation de graines protégées dans un fruit.",
+          "La coévolution entre plantes et pollinisateurs (nectar, odeurs, formes florales) favorise la fécondation croisée et la dispersion des graines.",
+          "Depuis le Néolithique, l'humain domestique les plantes par sélection empirique puis dirigée, modifiant leur phénotype (syndrome de domestication : perte de dormance, gros organes de réserve) et réduisant souvent leur diversité génétique."
+        ],
+        bacTip: "Pour la domestication (carotte, riz, maïs), montrez toujours le lien entre mutation d'un gène de développement/métabolisme, nouveau caractère utile à l'humain et sélection répétée.",
+        concepts: [
+          { title: "Totipotence cellulaire", def: "Capacité d'une cellule végétale différenciée à se dédifférencier et régénérer une plante entière (base du clonage et du bouturage)." },
+          { title: "Coévolution plante-pollinisateur", def: "Évolution conjointe et réciproque de caractères floraux (éperon, couleur, nectar) et d'attributs de l'animal (trompe, vision)." },
+          { title: "Graine & Fruit", def: "Après fécondation, l'ovule devient graine (embryon + réserves + tégument) et l'ovaire se transforme en fruit favorisant la dispersion." },
+          { title: "Syndrome de domestication", def: "Ensemble de caractères sélectionnés par l'humain (perte de dispersion naturelle, organes comestibles plus gros, perte de toxicité)." }
+        ],
+        arguments: [
+          { title: "Dissection florale (loupe binoculaire)", detail: "Organisation en 4 verticilles concentriques (sépales, pétales, étamines, carpelles) assurant protection et reproduction." },
+          { title: "Domestication de la carotte (gène Psy)", detail: "Comparaison Anagène montrant des mutations favorisant l'accumulation de caroténoïdes et une racine charnue peu lignifiée." },
+          { title: "Domestication du riz (riz collant)", detail: "Une mutation du gène Waxy bloque la synthèse d'amylose, modifiant la texture de l'amidon du grain." },
+          { title: "Téosinte → Maïs moderne", detail: "Mutations des gènes tb1 (port non ramifié) et tga1 (grains nus) sélectionnées par les agriculteurs précolombiens." }
+        ],
+        quiz: [
+          { q: "Quelle propriété cellulaire permet le bouturage chez les végétaux ?", opts: ["La totipotence des cellules végétales", "La présence de xylème", "L'absence d'ADN", "La fermentation"], ans: 0, exp: "Une cellule végétale peut reformer un méristème puis tous les tissus d'une nouvelle plante." },
+          { q: "Après fécondation chez une plante à fleurs, que devient l'ovaire du pistil ?", opts: ["Le fruit", "Le grain de pollen", "Le sépale", "La racine principale"], ans: 0, exp: "Les ovules deviennent des graines et la paroi de l'ovaire se transforme en fruit." },
+          { q: "Quelle conséquence génétique majeure accompagne souvent la domestication des plantes ?", opts: ["Une diminution de la diversité allélique (goulot d'étranglement)", "Une disparition des chromosomes", "Une augmentation systématique du nombre d'espèces sauvages", "L'arrêt de la photosynthèse"], ans: 0, exp: "Ne sélectionner qu'une fraction des individus réduit la diversité génétique par rapport aux ancêtres sauvages." },
+          { q: "Qu'illustre une orchidée à long éperon nectarifère pollinisée par un papillon à longue trompe ?", opts: ["Une coévolution", "Une dérive génétique", "Un transfert horizontal", "Un phototropisme"], ans: 0, exp: "Chaque partenaire exerce une pression de sélection réciproque sur l'autre." },
+          { q: "Qu'est-ce que la reproduction asexuée produit génétiquement ?", opts: ["Des clones génétiquement identiques à la plante mère", "Des individus tous différents", "Des hybrides stériles", "Des gamètes haploïdes"], ans: 0, exp: "Fondée uniquement sur des mitoses, elle conserve le génotype à l'identique." }
+        ]
+      },
+      {
+        id: "T5-Ch1",
+        theme: "T5",
+        title: "Les climats du passé",
+        subtitle: "Indices paléoclimatiques, cycles de Milankovitch et rétroactions",
+        summary: [
+          "Les climats du Quaternaire (800 000 dernières années) alternent périodes glaciaires et interglaciaires, reconstitués grâce aux pollens, aux carottes glaciaires (δ¹⁸O et bulles de CO₂) et aux foraminifères marins.",
+          "Plus le climat est froid, plus la glace polaire est appauvrie en ¹⁸O (δ¹⁸O très négatif), tandis que les océans et les tests de foraminifères s'enrichissent en ¹⁸O (δ¹⁸O élevé).",
+          "Ces cycles sont déclenchés par les variations périodiques des paramètres orbitaux de la Terre (cycles de Milankovitch : excentricité, obliquité, précession) et amplifiés par des rétroactions positives (albédo de la glace, solubilité du CO₂).",
+          "À l'échelle de dizaines de millions d'années (Mésozoïque/Cénozoïque), la tectonique des plaques contrôle le CO₂ atmosphérique (altération des silicates, volcanisme, enfouissement de matière organique)."
+        ],
+        bacTip: "Attention au sens du δ¹⁸O ! Climat FROID = δ¹⁸O BAS dans les glaces polaires, mais δ¹⁸O ÉLEVÉ dans les coquilles de foraminifères marins !",
+        concepts: [
+          { title: "Diagramme pollinique", def: "Spectre des pollens fossiles dans une tourbière permettant d'identifier la végétation passée et donc la température/humidité." },
+          { title: "Thermomètre isotopique δ¹⁸O", def: "Rapport ¹⁸O/¹⁶O dans les glaces (proportionnel à la T°) et dans les foraminifères (inversement lié à la T° et au volume de glace)." },
+          { title: "Cycles de Milankovitch", def: "Variations astronomiques périodiques (excentricité 100 ka, obliquité 41 ka, précession 23 ka) modulant l'insolation reçue." },
+          { title: "Rétroaction positive (Albédo / CO₂)", def: "Un refroidissement étend la banquise → l'albédo augmente → moins d'énergie absorbée → le refroidissement s'amplifie." }
+        ],
+        arguments: [
+          { title: "Carottes glaciaires de Vostok / EPICA", detail: "Corrélation étroite sur 800 000 ans entre température (δ¹⁸O glace) et concentration en CO₂/CH₄ piégés dans les bulles d'air." },
+          { title: "Indice stomatique de feuilles fossiles", detail: "Une faible densité stomatique indique une atmosphère passée riche en CO₂ (climat chaud)." },
+          { title: "Altération de l'Himalaya (Cénozoïque)", detail: "L'érosion des silicates consomme du CO₂ atmosphérique, expliquant le refroidissement progressif depuis 50 Ma." },
+          { title: "Formation du charbon au Carbonifère", detail: "L'enfouissement massif de matière organique végétale a piégé du CO₂, provoquant une glaciation." }
+        ],
+        quiz: [
+          { q: "Lors d'une période glaciaire, comment évolue le δ¹⁸O des glaces polaires ?", opts: ["Il diminue (devient plus négatif)", "Il augmente fortement", "Il reste strictement nul", "Il disparaît"], ans: 0, exp: "Par temps froid, l'eau lourde (¹⁸O) précipite plus tôt avant les pôles, appauvrissant la neige polaire en ¹⁸O." },
+          { q: "Qu'est-ce qui déclenche l'alternance des périodes glaciaires/interglaciaires du Quaternaire ?", opts: ["Les variations des paramètres orbitaux (Milankovitch)", "La dérive rapide des continents", "Les séismes sous-marins", "L'activité humaine"], ans: 0, exp: "Excentricité, obliquité et précession modifient la répartition saisonnière de l'insolation." },
+          { q: "Comment agit la fonte des calottes glaciaires sur le réchauffement climatique ?", opts: ["Rétroaction positive : l'albédo diminue, donc la Terre absorbe plus d'énergie", "Rétroaction négative : la Terre réfléchit plus de lumière", "Aucun effet sur le bilan radiatif", "Elle augmente le δ¹⁸O des océans"], ans: 0, exp: "Les surfaces sombres (océan/roche) remplacent la glace blanche réfléchissante, amplifiant le réchauffement." },
+          { q: "Quel est l'effet à long terme de l'altération chimique des silicates d'une chaîne de montagnes ?", opts: ["Consommation de CO₂ et refroidissement climatique", "Rejet massif de CO₂ et réchauffement", "Diminution de l'oxygène", "Augmentation de l'excentricité"], ans: 0, exp: "L'altération des silicates consomme du CO₂ atmosphérique qui finit piégé sous forme de carbonates marins." },
+          { q: "Que révèle une forte proportion de pollens de bouleau et de pin dans une tourbière ?", opts: ["Un climat froid", "Un climat tropical humide", "Une mer chaude", "Un désert brûlant"], ans: 0, exp: "Pin et bouleau sont caractéristiques des milieux froids (taïga/toundra)." }
+        ]
+      },
+      {
+        id: "T5-Ch2",
+        theme: "T5",
+        title: "Le climat du futur et les actions humaines",
+        subtitle: "Forçage radiatif, effet de serre additionnel, atténuation et adaptation",
+        summary: [
+          "Depuis la révolution industrielle (1850), la combustion des énergies fossiles et la déforestation augmentent brutalement les gaz à effet de serre (CO₂, CH₄, N₂O).",
+          "Cela crée un forçage radiatif positif (déséquilibre énergétique : la Terre reçoit plus d'énergie qu'elle n'en réémet), entraînant un réchauffement rapide (+1,1 à +1,2 °C déjà observé).",
+          "Les océans absorbent plus de 90 % de l'excès d'énergie (dilatation thermique → hausse du niveau marin) et une partie du CO₂ (acidification des océans).",
+          "Face aux projections des modèles climatiques (GIEC), deux leviers complémentaires existent : l'atténuation (réduire les émissions de GES) et l'adaptation (aménagements, agriculture résiliente)."
+        ],
+        bacTip: "Distinguez clairement atténuation (agir sur la CAUSE : réduire les émissions de GES) et adaptation (agir sur les CONSÉQUENCES : digues, végétalisation urbaine, nouvelles variétés).",
+        concepts: [
+          { title: "Forçage radiatif positif", def: "Excédent d'énergie retenue dans le système climatique terrestre (en W/m²) provoquant le réchauffement global." },
+          { title: "Modèles climatiques", def: "Simulations numériques validées sur le climat passé permettant de projeter le climat futur selon différents scénarios d'émissions." },
+          { title: "Atténuation", def: "Ensemble des actions visant à limiter l'ampleur du réchauffement en réduisant les émissions de GES ou en augmentant les puits de carbone." },
+          { title: "Adaptation", def: "Ajustement des sociétés et écosystèmes aux effets déjà inévitables du changement climatique." }
+        ],
+        arguments: [
+          { title: "Courbe de Keeling (Mauna Loa)", detail: "Passage de ~280 ppm de CO₂ avant 1850 à plus de 420 ppm aujourd'hui, à un rythme sans précédent." },
+          { title: "Signatures isotopiques du carbone (¹³C/¹²C)", detail: "La baisse du rapport ¹³C/¹²C dans l'atmosphère prouve que le CO₂ additionnel provient de matière organique fossile." },
+          { title: "Fonte du pergélisol (permafrost)", detail: "Rétroaction positive redoutée : le dégel libère du méthane (CH₄) et du CO₂ stockés dans les sols arctiques." },
+          { title: "Hausse du niveau marin", detail: "Deux causes principales : dilatation thermique de l'eau qui se réchauffe et fonte des glaciers/calottes continentales." }
+        ],
+        quiz: [
+          { q: "Quelles sont les deux causes principales de la montée du niveau des océans ?", opts: ["Dilatation thermique de l'eau et fonte des glaces continentales", "Fonte de la banquise flottante uniquement", "Augmentation des marées", "Érosion des plages"], ans: 0, exp: "La banquise flotte déjà (poussée d'Archimède) ; ce sont la dilatation thermique et les glaces continentales qui élèvent le niveau." },
+          { q: "Quelle mesure relève de l'ATTÉNUATION du changement climatique ?", opts: ["Développer les énergies décarbonées et les transports en commun", "Construire des digues contre les submersions", "Installer la climatisation", "Déplacer un port"], ans: 0, exp: "L'atténuation réduit directement les émissions de gaz à effet de serre." },
+          { q: "Quelle conséquence chimique a l'absorption d'une partie du CO₂ par les océans ?", opts: ["L'acidification des océans (baisse du pH)", "L'alcalinisation des océans", "La disparition du sel", "L'augmentation du pH"], ans: 0, exp: "Le CO₂ dissous forme de l'acide carbonique, menaçant les organismes à coquille calcaire (coraux, mollusques)." },
+          { q: "Comment vérifie-t-on la fiabilité d'un modèle climatique ?", opts: ["En vérifiant qu'il reproduit correctement le climat du passé", "En faisant un sondage", "Uniquement par une expérience en tube à essai", "On ne peut pas le vérifier"], ans: 0, exp: "Les modèles sont testés sur des données historiques et paléoclimatiques connues." },
+          { q: "Pourquoi le dégel du pergélisol constitue-t-il une rétroaction positive ?", opts: ["Il libère du CH₄ et du CO₂ qui amplifient encore le réchauffement", "Il absorbe tout le CO₂ atmosphérique", "Il augmente l'albédo", "Il refroidit l'atmosphère"], ans: 0, exp: "La décomposition de la matière organique dégelée émet des gaz à effet de serre supplémentaires." }
+        ]
+      },
+      {
+        id: "T6-Ch1",
+        theme: "T6",
+        title: "Commande du mouvement et plasticité cérébrale",
+        subtitle: "Cortex moteur, voies croisées, intégration neuronale et plasticité",
+        summary: [
+          "Les mouvements volontaires sont commandés par le cortex moteur primaire situé dans le lobe frontal ; chaque hémisphère commande la moitié opposée du corps (voies pyramidales croisées dans le bulbe rachidien).",
+          "La représentation corticale d'une partie du corps est proportionnelle à la précision motrice de cette zone (homonculus moteur : mains et visage surreprésentés).",
+          "Au niveau de la moelle épinière, chaque motoneurone reçoit des messages excitateurs (PPSE) et inhibiteurs (PPSI) : il réalise une sommation spatiale et temporelle avant de déclencher ou non un PA.",
+          "Grâce à la plasticité cérébrale (réorganisation des connexions synaptiques), le cerveau s'adapte par l'apprentissage et peut compenser partiellement certaines lésions (AVC)."
+        ],
+        bacTip: "N'oubliez pas le croisement des voies motrices : une lésion du cortex moteur GAUCHE provoque une paralysie (hémiplégie) du côté DROIT du corps.",
+        concepts: [
+          { title: "Voies motrices croisées", def: "Les axones issus du cortex moteur croisent la ligne médiane au niveau du bulbe rachidien avant de contacter les motoneurones médullaires." },
+          { title: "Sommation spatiale", def: "Addition algébrique par le motoneurone des PPSE et PPSI provenant simultanément de plusieurs synapses différentes." },
+          { title: "Sommation temporelle", def: "Addition des potentiels postsynaptiques successifs et rapprochés arrivant sur une même synapse." },
+          { title: "Plasticité cérébrale", def: "Capacité du cerveau à remodeler ses réseaux neuronaux et cartes motrices sous l'effet de l'entraînement ou après une lésion." }
+        ],
+        arguments: [
+          { title: "IRMf sur EduAnatomist", detail: "Le mouvement de la main droite active spécifiquement une aire précise du cortex moteur gauche." },
+          { title: "Simulation Somspat / Somtemp", detail: "Un motoneurone ne génère un PA que si la somme algébrique des PPSE et PPSI dépasse le seuil de dépolarisation au cône axonique." },
+          { title: "IRM anatomique d'un AVC", detail: "Une lésion vasculaire dans l'hémisphère gauche entraîne une perte motrice controlatérale (côté droit)." },
+          { title: "Rééducation après AVC / musiciens", detail: "L'entraînement répété agrandit ou réorganise les aires corticales voisines grâce à la plasticité." }
+        ],
+        quiz: [
+          { q: "Une lésion du cortex moteur droit provoque un trouble moteur :", opts: ["Du côté gauche du corps", "Du côté droit du corps", "Uniquement dans les deux pieds", "Dans aucun membre"], ans: 0, exp: "Les voies motrices pyramidales croisent la ligne médiane au niveau du bulbe rachidien." },
+          { q: "Que fait le motoneurone s'il reçoit en même temps un fort PPSE et un fort PPSI qui se compensent sous le seuil ?", opts: ["Aucun potentiel d'action n'est généré", "Deux PA partent en sens inverse", "Le muscle se contracte au maximum", "La synapse se détruit"], ans: 0, exp: "La sommation algébrique reste inférieure au seuil de dépolarisation : aucun PA ne part dans l'axone." },
+          { q: "Pourquoi la main occupe-t-elle une surface énorme sur le cortex moteur ?", opts: ["Parce qu'elle nécessite une commande motrice très fine et précise", "Parce qu'elle est plus lourde que la cuisse", "Parce qu'elle est plus proche du cerveau", "Par hasard"], ans: 0, exp: "La taille d'une aire corticale motrice dépend de la finesse du contrôle musculaire, pas de la taille anatomique." },
+          { q: "Qu'est-ce que la plasticité cérébrale ?", opts: ["La capacité des réseaux synaptiques à se réorganiser au cours de la vie", "La multiplication massive de neurones moteurs chaque jour", "La rigidité définitive du cortex après 10 ans", "La contraction des muscles lisses"], ans: 0, exp: "Apprentissage et rééducation modifient l'efficacité et l'organisation des synapses." },
+          { q: "Où s'effectue l'intégration des PPSE et PPSI sur le motoneurone ?", opts: ["Au niveau du corps cellulaire et du cône axonique", "Dans la plaque motrice", "Dans le tendon", "Dans le ganglion rachidien"], ans: 0, exp: "Le corps cellulaire somme les signaux et le PA naît au segment initial (cône axonique) si le seuil est atteint." }
+        ]
+      },
+      {
+        id: "T7-Ch1",
+        theme: "T7",
+        title: "Régulation de la glycémie",
+        subtitle: "Pancréas endocrine, insuline, glucagon, foie et diabètes",
+        summary: [
+          "La glycémie (concentration sanguine de glucose) est maintenue autour d'une valeur de consigne (~1 g/L) malgré les apports discontinus (repas) et la consommation continue (effort).",
+          "Le pancréas détecte les variations grâce aux îlots de Langerhans : les cellules β sécrètent l'insuline (seule hormone hypoglycémiante) et les cellules α sécrètent le glucagon (hormone hyperglycémiante).",
+          "L'insuline stimule l'entrée du glucose dans les cellules (foie, muscles, tissu adipeux) et son stockage sous forme de glycogène (glycogénogenèse) ou lipides.",
+          "En période de jeûne, le glucagon agit sur le foie pour hydrolyser le glycogène (glycogénolyse) et libérer du glucose dans le sang. Seul le foie peut relarguer du glucose dans le sang."
+        ],
+        bacTip: "Piège classique du Bac : le muscle stocke du glycogène pour SON propre usage énergétique ; seul le FOIE possède l'enzyme permettant de libérer du glucose dans la circulation sanguine !",
+        concepts: [
+          { title: "Insuline (Cellules β)", def: "Hormone hypoglycémiante sécrétée en cas d'hyperglycémie : favorise l'absorption cellulaire du glucose et la glycogénogenèse." },
+          { title: "Glucagon (Cellules α)", def: "Hormone hyperglycémiante sécrétée en cas d'hypoglycémie : stimule la glycogénolyse hépatique et la libération de glucose." },
+          { title: "Protocole du foie lavé", def: "Expérience historique (Claude Bernard) montrant que le foie est capable de libérer du glucose dans le sang à partir de ses réserves de glycogène." },
+          { title: "Diabètes de type 1 et 2", def: "DT1 : destruction auto-immune des cellules β (absence d'insuline). DT2 : insulinorésistance des cellules cibles puis épuisement pancréatique." }
+        ],
+        arguments: [
+          { title: "Expérience du foie lavé", detail: "Un foie lavé ne contient plus de glucose libre, puis en libère à nouveau après quelques heures : preuve de l'hydrolyse du glycogène hépatique." },
+          { title: "Observation d'îlots de Langerhans", detail: "Amas cellulaires endocrines riches en capillaires sanguins, distincts des acini exocrines digestifs." },
+          { title: "Modélisation Rastop du récepteur à l'insuline", detail: "La liaison spécifique de l'insuline sur son site actif déclenche le recrutement de transporteurs GLUT4 à la membrane." },
+          { title: "Courbe d'hyperglycémie provoquée", detail: "Après ingestion de glucose, le pic d'insuline ramène la glycémie à 1 g/L en moins de 2 heures chez un sujet sain." }
+        ],
+        quiz: [
+          { q: "Quelles cellules pancréatiques sécrètent l'insuline ?", opts: ["Les cellules β des îlots de Langerhans", "Les cellules α des îlots de Langerhans", "Les acini exocrines", "Les hépatocytes"], ans: 0, exp: "Cellules β = insuline (hypoglycémiante) ; cellules α = glucagon (hyperglycémiante)." },
+          { q: "Quel organe est le seul capable de libérer du glucose dans le sang à partir de son glycogène ?", opts: ["Le foie", "Le muscle squelettique", "Le tissu adipeux", "Le pancréas"], ans: 0, exp: "Le muscle garde son glucose-6-P pour lui ; seul le foie possède la glucose-6-phosphatase." },
+          { q: "Quel est l'effet du glucagon lors d'un jeûne ?", opts: ["Stimuler la glycogénolyse dans le foie", "Stimuler le stockage de glycogène", "Faire baisser la glycémie", "Détruire les récepteurs GLUT4"], ans: 0, exp: "Le glucagon déclenche l'hydrolyse du glycogène hépatique pour remonter la glycémie." },
+          { q: "Quelle est la cause principale du diabète de type 1 ?", opts: ["Destruction auto-immune des cellules β du pancréas", "Insulinorésistance isolée liée à l'âge", "Excès de glucagon uniquement", "Absence de foie"], ans: 0, exp: "Le DT1 se caractérise par une carence absolue en insuline." },
+          { q: "Comment l'insuline fait-elle baisser la glycémie ?", opts: ["En favorisant l'entrée du glucose dans les cellules cibles et son stockage", "En détruisant le glucose dans le sang", "En bloquant la respiration", "En stimulant la glycogénolyse"], ans: 0, exp: "Elle active le stockage (glycogénogenèse, lipogenèse) et l'utilisation cellulaire du glucose." }
+        ]
+      },
+      {
+        id: "T8-Ch1",
+        theme: "T8",
+        title: "Le réflexe myotatique",
+        subtitle: "Arc réflexe monosynaptique, PA, codage et plaque motrice",
+        animId: "reflex",
+        summary: [
+          "Le réflexe myotatique est la contraction involontaire d'un muscle en réponse à son propre étirement (ex : réflexe achilléen). Il participe au maintien de la posture.",
+          "L'étirement stimule le fuseau neuromusculaire : un message nerveux sensitif (électrique, codé en fréquence de potentiels d'action d'amplitude constante) remonte via la racine dorsale (ganglion rachidien) vers la moelle épinière.",
+          "Dans la substance grise, le neurone sensitif fait directement synapse avec le motoneurone (arc monosynaptique) : le message devient chimique (codé en concentration de neurotransmetteurs).",
+          "Le motoneurone conduit le PA par la racine ventrale jusqu'à la plaque motrice (synapse neuromusculaire à acétylcholine), déclenchant un PA musculaire et la contraction."
+        ],
+        bacTip: "Retenez les deux codes du message nerveux : le long d'une fibre = codage en FRÉQUENCE de PA (loi du tout ou rien, amplitude constante ~100 mV) ; dans une synapse = codage en CONCENTRATION de neurotransmetteurs.",
+        concepts: [
+          { title: "Arc réflexe monosynaptique", def: "Circuit direct comportant une seule synapse centrale entre le neurone sensitif afférent et le motoneurone efférent." },
+          { title: "Potentiel d'action (PA)", def: "Signal électrique bref et d'amplitude constante (~ +30 mV au pic) se propageant sans atténuation le long de l'axone." },
+          { title: "Synapse chimique", def: "Zone de jonction où le PA déclenche l'exocytose de vésicules de neurotransmetteurs qui se fixent sur des récepteurs postsynaptiques." },
+          { title: "Plaque motrice", def: "Synapse neuromusculaire libérant de l'acétylcholine sur la fibre musculaire, déclenchant un PA musculaire puis la libération de Ca²⁺." }
+        ],
+        arguments: [
+          { title: "Enregistrement EXAO du réflexe achilléen", detail: "Mesure du délai réflexe (~30 ms) entre la percussion du tendon et l'électromyogramme du muscle mollet." },
+          { title: "Dissection du nerf sciatique de grenouille", detail: "Montre qu'un nerf est constitué d'un faisceau de centaines de fibres nerveuses (axones myélinisés)." },
+          { title: "Coupe de moelle épinière et ganglion rachidien", detail: "Localise les corps cellulaires des neurones sensitifs dans le ganglion rachidien (racine dorsale) et des motoneurones dans la corne ventrale." },
+          { title: "Logiciel Rastop (récepteur à l'acétylcholine)", detail: "Visualisation du canal ionique s'ouvrant lors de la fixation de l'acétylcholine (et bloqué par le curare)." }
+        ],
+        quiz: [
+          { q: "Comment est codée l'intensité d'un stimulus le long d'une fibre nerveuse ?", opts: ["En fréquence de potentiels d'action", "En amplitude des potentiels d'action", "En couleur du neurone", "En vitesse de division"], ans: 0, exp: "Un PA obéit à la loi du tout ou rien (amplitude constante) ; plus le stimulus est fort, plus la fréquence de PA augmente." },
+          { q: "Par quelle racine de la moelle épinière arrive le message sensitif ?", opts: ["La racine dorsale (portant le ganglion rachidien)", "La racine ventrale", "La substance blanche uniquement", "Le cortex moteur"], ans: 0, exp: "Voie sensitive = racine dorsale (ganglion rachidien) ; voie motrice = racine ventrale." },
+          { q: "Quel neurotransmetteur agit au niveau de la plaque motrice ?", opts: ["L'acétylcholine", "L'insuline", "Le cortisol", "L'auxine"], ans: 0, exp: "L'acétylcholine libérée par le motoneurone se fixe sur les récepteurs de la membrane musculaire." },
+          { q: "Comment est codé le message nerveux au niveau d'une synapse chimique ?", opts: ["En concentration de neurotransmetteurs libérés", "En amplitude de PA", "En quantité de glycogène", "En longueur de l'axone"], ans: 0, exp: "Plus la fréquence de PA présynaptiques est élevée, plus la quantité de neurotransmetteurs exocytés est importante." },
+          { q: "Pourquoi le réflexe myotatique est-il qualifié de monosynaptique ?", opts: ["Il ne comporte qu'une seule synapse dans la moelle épinière entre neurone sensitif et motoneurone", "Il ne comporte qu'un seul muscle dans le corps", "Il passe par le cerveau", "Il n'utilise pas de synapse"], ans: 0, exp: "Le neurone sensitif contacte directement le motoneurone du même muscle dans la corne ventrale." }
+        ]
+      },
+      {
+        id: "T9-Ch1",
+        theme: "T9",
+        title: "Contraction musculaire et ATP",
+        subtitle: "Sarcomère, glissement actine/myosine, ions Ca²⁺ et hydrolyse d'ATP",
+        animId: "sarcomere",
+        summary: [
+          "La cellule musculaire striée squelettique (fibre musculaire plurinucléée) contient des myofibrilles composées d'unités contractiles répétées : les sarcomères (délimités par deux stries Z).",
+          "Chaque sarcomère renferme des myofilaments fins d'actine et des myofilaments épais de myosine. Lors de la contraction, les filaments ne se raccourcissent pas : ils coulissent les uns par rapport aux autres, rapprochant les stries Z.",
+          "Le PA musculaire provoque la libération d'ions Ca²⁺ par le réticulum sarcoplasmique, ce qui démasque les sites de liaison sur l'actine et permet la formation des ponts actomyosine.",
+          "L'hydrolyse de l'ATP fournit l'énergie du pivotement des têtes de myosine, et la fixation d'une nouvelle molécule d'ATP est indispensable au détachement de la myosine (sans ATP : rigidité cadavérique)."
+        ],
+        bacTip: "L'ATP a DEUX rôles clés dans le cycle : son hydrolyse fournit l'énergie du mouvement, et sa fixation sur la tête de myosine permet de ROMPRE le pont actine-myosine pour recommencer un cycle.",
+        concepts: [
+          { title: "Sarcomère", def: "Unité fonctionnelle contractile de la myofibrille, comprise entre deux stries Z, contenant les filaments d'actine et de myosine." },
+          { title: "Rôle des ions Ca²⁺", def: "Libérés par le réticulum sarcoplasmique suite au PA musculaire, ils permettent la fixation des têtes de myosine sur l'actine." },
+          { title: "Cycle actine-myosine", def: "Attachement (avec Ca²⁺) → Pivotement et glissement (libération ADP+Pi) → Détachement (fixation nouvel ATP) → Réarmement (hydrolyse ATP)." },
+          { title: "Couplage chimio-mécanique", def: "Conversion directe de l'énergie chimique de l'hydrolyse de l'ATP en énergie mécanique (raccourcissement du sarcomère)." }
+        ],
+        arguments: [
+          { title: "Expérience sur myofibrilles isolées (ATP + Ca²⁺)", detail: "Sans Ca²⁺ ou sans ATP, aucune contraction n'a lieu ; l'ajout simultané d'ATP et de Ca²⁺ provoque un raccourcissement immédiat." },
+          { title: "Expérience sur muscle d'huître / salyrgan", detail: "Le blocage de l'hydrolyse de l'ATP par un inhibiteur (salyrgan) empêche totalement la contraction." },
+          { title: "Microscopie électronique de sarcomères", detail: "La longueur des filaments d'actine et de myosine reste constante, seule la zone de recouvrement augmente (stries Z rapprochées)." },
+          { title: "Rigidité cadavérique (rigor mortis)", detail: "Après la mort, l'épuisement de l'ATP empêche le détachement des têtes de myosine liées à l'actine." }
+        ],
+        quiz: [
+          { q: "Que se passe-t-il au niveau des filaments lors de la contraction d'un sarcomère ?", opts: ["Les filaments d'actine glissent le long des filaments de myosine", "Les filaments de myosine se dissolvent", "Les filaments d'actine se cassent", "Les stries Z s'éloignent"], ans: 0, exp: "La longueur des myofilaments ne change pas : leur coulissement rapproche les stries Z." },
+          { q: "Quel ion déclenche la formation des ponts actine-myosine ?", opts: ["Ca²⁺", "Fe²⁺", "Cl⁻", "HCO₃⁻"], ans: 0, exp: "Les ions Ca²⁺ libérés par le réticulum sarcoplasmique démasquent les sites de liaison sur l'actine." },
+          { q: "Que se passe-t-il si du Ca²⁺ est présent mais qu'il n'y a plus d'ATP ?", opts: ["Les têtes de myosine restent bloquées sur l'actine (rigidité)", "Le muscle se relâche complètement", "Les sarcomères s'allongent", "Le Ca²⁺ remplace l'ATP"], ans: 0, exp: "La fixation d'une nouvelle molécule d'ATP est indispensable pour détacher la myosine de l'actine." },
+          { q: "Comment s'appelle la structure qui délimite un sarcomère à chaque extrémité ?", opts: ["La strie Z", "La plaque motrice", "Le thylakoïde", "Le ganglion"], ans: 0, exp: "Un sarcomère s'étend d'une strie Z à la strie Z suivante." },
+          { q: "Où sont stockés les ions Ca²⁺ au repos dans la cellule musculaire ?", opts: ["Dans le réticulum sarcoplasmique", "Dans le noyau", "Dans la mitochondrie uniquement", "À l'extérieur de la peau"], ans: 0, exp: "Le PA musculaire déclenche la libération rapide du Ca²⁺ depuis le réticulum sarcoplasmique." }
+        ]
+      },
+      {
+        id: "T9-Ch2",
+        theme: "T9",
+        title: "Voies métaboliques de production d'ATP",
+        subtitle: "Glycolyse, respiration mitochondriale et fermentation lactique",
+        animId: "respiration",
+        summary: [
+          "Les réserves d'ATP de la cellule musculaire sont très faibles (quelques secondes d'effort) : l'ATP doit être régénéré en permanence à partir d'ADP + Pi.",
+          "La glycolyse (dans le hyaloplasme) oxyde 1 glucose en 2 pyruvates, produisant 2 ATP et des composés réduits R'H₂.",
+          "En présence d'O₂ (effort d'endurance), le pyruvate entre dans la mitochondrie : le cycle de Krebs (matrice) rejette du CO₂ et produit des R'H₂, puis la chaîne respiratoire (crêtes) consomme l'O₂ pour synthétiser massivement de l'ATP (bilan total ≈ 36 ATP / glucose).",
+          "En déficit d'O₂ ou lors d'un sprint intense, le pyruvate est réduit en acide lactique dans le hyaloplasme (fermentation lactique) pour régénérer R' et maintenir la glycolyse : rapide mais rendement faible (2 ATP / glucose)."
+        ],
+        bacTip: "Connaissez le rôle exact de la fermentation lactique : elle ne produit pas d'ATP supplémentaire par elle-même, mais elle réoxyde R'H₂ en R' pour que la glycolyse (2 ATP) puisse continuer !",
+        concepts: [
+          { title: "Glycolyse (Hyaloplasme)", def: "Oxydation partielle du glucose en 2 pyruvates (sans O₂), produisant 2 ATP et 2 R'H₂." },
+          { title: "Cycle de Krebs (Matrice mitochondriale)", def: "Décarboxylation complète du pyruvate en CO₂ accompagnée de la formation de nombreux transporteurs réduits R'H₂." },
+          { title: "Chaîne respiratoire (Crêtes mitochondriales)", def: "Réoxydation des R'H₂ couplée à la réduction de l'O₂ en H₂O, générant un gradient de H⁺ qui actionne l'ATP synthase (~32 ATP)." },
+          { title: "Fermentation lactique (Anaérobie)", def: "Réduction du pyruvate en lactate dans le hyaloplasme réoxydant R'H₂ en R', permettant un bilan rapide de 2 ATP/glucose." }
+        ],
+        arguments: [
+          { title: "EXAO sur levures + glucose", detail: "Chute rapide de la teneur en O₂ et hausse du CO₂ en aérobie (respiration), puis production d'éthanol dès que l'O₂ est épuisé." },
+          { title: "Bleu de méthylène (cellules de navet)", detail: "La décoloration du bleu de méthylène prouve l'existence de réactions d'oxydoréduction cellulaire (libération d'électrons/protons)." },
+          { title: "Fermentation lactique dans le yaourt", detail: "La baisse du pH (acidification) et la baisse du glucose témoignent de la production d'acide lactique en anaérobie." },
+          { title: "Comparaison fibres musculaires I vs II", detail: "Fibres d'endurance (type I) riches en mitochondries et myoglobine vs fibres de sprint (type II) riches en glycogène." }
+        ],
+        quiz: [
+          { q: "Quel est le bilan énergétique global de la respiration cellulaire pour 1 molécule de glucose ?", opts: ["Environ 36 ATP", "2 ATP", "100 ATP", "0 ATP"], ans: 0, exp: "2 ATP (glycolyse) + 2 ATP (Krebs) + ~32 ATP (chaîne respiratoire) ≈ 36 ATP." },
+          { q: "Dans quel compartiment cellulaire se déroule la glycolyse ?", opts: ["Le hyaloplasme (cytoplasme)", "La matrice mitochondriale", "Le noyau", "Le thylakoïde"], ans: 0, exp: "La glycolyse est commune à la respiration et aux fermentations et se déroule dans le hyaloplasme." },
+          { q: "Quelle molécule passe du hyaloplasme vers la mitochondrie lors de la respiration ?", opts: ["Le pyruvate", "Le glycogène", "L'acide lactique", "La myosine"], ans: 0, exp: "Le glucose est transformé en 2 pyruvates dans le hyaloplasme, puis le pyruvate entre dans la mitochondrie." },
+          { q: "Quel est le rendement énergétique de la fermentation lactique par glucose ?", opts: ["2 ATP (rendement faible mais rapide)", "36 ATP", "18 ATP", "0 ATP"], ans: 0, exp: "Seuls les 2 ATP de la glycolyse sont produits ; la majeure partie de l'énergie reste dans l'acide lactique." },
+          { q: "À quoi sert le dioxygène (O₂) dans la chaîne respiratoire ?", opts: ["C'est l'accepteur final d'électrons (réduit en H₂O)", "Il coupe directement le glucose", "Il se transforme en CO₂", "Il ouvre la plaque motrice"], ans: 0, exp: "O₂ accepte les électrons et protons en fin de chaîne respiratoire pour former H₂O." }
+        ]
+      },
+      {
+        id: "T10-Ch1",
+        theme: "T10",
+        title: "Comportements et stress : vision intégrée",
+        subtitle: "Stress aigu, adrénaline, cortisol, rétrocontrôle négatif et stress chronique",
+        summary: [
+          "Face à un agent stresseur, le système limbique (amygdale, hippocampe) alerte l'hypothalamus, déclenchant une réponse adaptative en deux temps : le stress aigu.",
+          "Réponse rapide (nerveuse) : les glandes médullosurrénales libèrent de l'adrénaline → hausse de la fréquence cardiaque, respiratoire et glycogénolyse (mobilisation immédiate).",
+          "Réponse plus lente (axe hypothalamo-hypophyso-corticosurrénalien) : Hypothalamus (CRH) → Hypophyse (ACTH) → Corticosurrénales (Cortisol) qui mobilise le glucose et inhibe le système immunitaire.",
+          "Le cortisol exerce un rétrocontrôle négatif sur l'hypothalamus et l'hypophyse pour revenir à l'équilibre (résilience). Si le stress devient chronique, ce rétrocontrôle se dérègle (plasticité mal-adaptative, troubles anxieux)."
+        ],
+        bacTip: "Connaissez la cascade hormonale par cœur : Agent stresseur → Amygdale → Hypothalamus (CRH) → Hypophyse (ACTH) → Corticosurrénales (Cortisol) → Rétrocontrôle négatif sur Hypothalamus/Hypophyse.",
+        concepts: [
+          { title: "Adrénaline (Réponse rapide)", def: "Hormone libérée par la médullosurrénale sous commande nerveuse : augmente rythme cardiaque, ventilation et glycémie." },
+          { title: "Axe hypothalamo-hypophyso-corticosurrénalien", def: "Cascade neuro-hormonale CRH → ACTH → Cortisol assurant la mobilisation énergétique prolongée." },
+          { title: "Rétrocontrôle négatif & Résilience", def: "Le cortisol freine la sécrétion de CRH et d'ACTH, permettant le retour à l'état basal après disparition du stresseur." },
+          { title: "Stress chronique", def: "Sollicitation prolongée altérant la plasticité du cortex préfrontal et de l'hippocampe, pouvant nécessiter une prise en charge (TCC, benzodiazépines)." }
+        ],
+        arguments: [
+          { title: "Test de Stroop (suivi cardiaque)", detail: "Une tâche cognitive conflictuelle élève immédiatement la fréquence cardiaque via la libération d'adrénaline." },
+          { title: "IRM fonctionnelle (EduAnatomist)", detail: "Activation marquée de l'amygdale lors de la perception d'un stimulus stressant." },
+          { title: "Dosage sanguin de cortisol", detail: "Pic de cortisol 20 à 30 min après un stress aigu, suivi d'un retour à la normale grâce au rétrocontrôle négatif." },
+          { title: "Mode d'action des benzodiazépines", detail: "Renforcent l'action du neurotransmetteur inhibiteur GABA (effet myorelaxant et anxiolytique), mais avec risque de dépendance." }
+        ],
+        quiz: [
+          { q: "Quelle hormone est sécrétée par l'hypophyse antérieure dans l'axe du stress ?", opts: ["L'ACTH", "Le CRH", "L'adrénaline", "L'insuline"], ans: 0, exp: "Hypothalamus → CRH ; Hypophyse → ACTH ; Corticosurrénales → Cortisol." },
+          { q: "Quel est l'effet du rétrocontrôle négatif exercé par le cortisol ?", opts: ["Freiner la sécrétion de CRH et d'ACTH pour revenir à l'équilibre", "Augmenter indéfiniment l'adrénaline", "Bloquer le cœur", "Activer l'amygdale en continu"], ans: 0, exp: "Le rétrocontrôle négatif assure la résilience en stoppant la cascade hormonale une fois le danger passé." },
+          { q: "Quelle structure cérébrale du système limbique joue un rôle central dans la détection de la peur et du stress ?", opts: ["L'amygdale", "Le cervelet", "Le bulbe rachidien", "La rétine"], ans: 0, exp: "L'amygdale évalue la menace émotionnelle et active l'hypothalamus." },
+          { q: "Quelle glande libère l'adrénaline lors du stress aigu ?", opts: ["La médullosurrénale", "Le pancréas", "La thyroïde", "L'hypophyse"], ans: 0, exp: "La partie interne des glandes surrénales (médullosurrénale) libère l'adrénaline." },
+          { q: "Sur quel neurotransmetteur agissent les benzodiazépines (anxiolytiques) ?", opts: ["Elles potentialisent l'effet inhibiteur du GABA", "Elles augmentent l'adrénaline", "Elles bloquent l'insuline", "Elles stimulent le cortisol"], ans: 0, exp: "Elles augmentent la fixation/l'effet du GABA sur ses récepteurs, réduisant l'excitabilité neuronale." }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 4. ÉTAT DE L'APPLICATION & GESTION DES PROFILS ÉLÈVES (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = "svt_lab_profiles_v2";
+    const DARK_KEY = "svt_lab_dark_v1";
+
+    let profiles = {};
+    let currentStudentKey = null;
+    let sarcomereInterval = null;
+
+    let appState = {
+      section: "chapters",      // 'chapters' | 'animations' | 'schemas' | 'flash' | 'tp'
+      themeFilter: "ALL",
+      searchQuery: "",
+      activeChapterId: null,
+      chapterTab: "summary",    // 'summary' | 'schema' | 'arguments' | 'quiz'
+      schemaChallengeMode: false,
+      revealedConcepts: {},
+      quizAnswers: {},
+      quizOrder: {},
+      quizSubmitted: false,
+      flashIndex: 0,
+      flashFlipped: false,
+      flashOrder: [],
+      tpThemeFilter: "ALL",
+      tpTab: "list",            // 'list' | 'skills'
+      // États du Labo d'Animations
+      activeAnimId: "sarcomere",
+      animParam: 0,             // Curseur (respiration 0% par défaut, subduction, etc.)
+      sarcomereCa: true,
+      sarcomereAtp: true,
+      sarcomereStep: 0,         // 0..3
+      sarcomereContract: 0,     // 0..100
+      sarcomerePlaying: false,
+      photoStep: 0,             // 0..4 (clics électron)
+      photoAtpCount: 0,
+      photoGlucoseCount: 0,
+      reflexStep: 0,            // 0..5
+      meiosisMode: "intra",     // 'intra' | 'inter'
+      meiosisStep: 0            // 0..3
+    };
+
+    function loadProfiles() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) profiles = JSON.parse(raw) || {};
+      } catch (e) {
+        profiles = {};
+      }
+    }
+
+    function saveProfiles() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(profiles));
+      } catch (e) {
+        // Ignore quota errors
+      }
+    }
+
+    function getCurrentStudent() {
+      if (!currentStudentKey || !profiles[currentStudentKey]) return null;
+      return profiles[currentStudentKey];
+    }
+
+    function showToast(msg) {
+      const box = document.getElementById("toast-box");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => box.classList.add("hidden"), 2600);
+    }
+    window.showToast = showToast;
+
+    function addXP(points, label) {
+      const st = getCurrentStudent();
+      if (!st) return;
+      st.xp = (st.xp || 0) + points;
+      saveProfiles();
+      updateHeaderInfo();
+      if (label) showToast(label);
+    }
+
+    function updateHeaderInfo() {
+      const st = getCurrentStudent();
+      const infoEl = document.getElementById("header-student-info");
+      const xpEl = document.getElementById("header-xp-badge");
+      if (!st) return;
+      const doneChaps = Object.keys(st.completedQuizzes || {}).length;
+      if (infoEl) infoEl.textContent = `${st.name} · ${doneChaps}/${CHAPTERS.length} quiz validés`;
+      if (xpEl) xpEl.textContent = `⭐ ${st.xp || 0} XP`;
+    }
+
+    // =========================================================================
+    // 5. INSTALLATION PWA (1 CLIC ANDROID + GUIDE iOS)
+    // =========================================================================
+    function refreshInstallButtons() {
+      const btns = document.querySelectorAll("[data-install-btn='true']");
+      btns.forEach(btn => {
+        if (window.__isStandalonePWA) {
+          btn.classList.add("hidden");
+          return;
+        }
+        btn.classList.remove("hidden");
+        const label = btn.querySelector("[data-install-label='true']");
+        if (window.__deferredInstallPrompt) {
+          btn.className = "btn-bounce w-full py-3 px-4 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md";
+          if (label) label.textContent = "Installer SVT Lab' en 1 clic";
+        } else {
+          if (label) label.textContent = "Ajouter sur l'écran d'accueil";
+        }
+      });
+    }
+    window.refreshInstallButtons = refreshInstallButtons;
+
+    async function triggerInstallPWA() {
+      if (window.__deferredInstallPrompt) {
+        try {
+          window.__deferredInstallPrompt.prompt();
+          const choice = await window.__deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === "accepted") {
+            window.__deferredInstallPrompt = null;
+            refreshInstallButtons();
+          }
+          return;
+        } catch (err) {
+          // Bascule sur le guide
+        }
+      }
+      const modal = document.getElementById("install-modal");
+      if (modal) modal.classList.remove("hidden");
+    }
+
+    function closeInstallModal() {
+      const modal = document.getElementById("install-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+
+    // =========================================================================
+    // 6. CONNEXION & THÈME SOMBRE
+    // =========================================================================
+    function renderSavedProfiles() {
+      const keys = Object.keys(profiles);
+      const box = document.getElementById("saved-profiles-box");
+      const list = document.getElementById("saved-profiles-list");
+      if (!box || !list) return;
+      if (keys.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      list.innerHTML = keys.map(k => {
+        const p = profiles[k];
+        return `<button type="button" onclick="selectSavedProfile('${k.replace(/'/g, "\\'")}')" class="btn-bounce px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 flex items-center gap-1.5">
+          <span>👤 ${p.name}</span>
+          <span class="text-emerald-400">(${p.xp || 0} XP)</span>
+        </button>`;
+      }).join("");
+    }
+
+    function selectSavedProfile(key) {
+      if (!profiles[key]) return;
+      currentStudentKey = key;
+      document.getElementById("login-screen").classList.add("hidden");
+      updateHeaderInfo();
+      render();
+      refreshInstallButtons();
+    }
+
+    function handleLoginSubmit(event) {
+      event.preventDefault();
+      const input = document.getElementById("student-firstname");
+      const name = (input ? input.value : "").trim();
+      if (!name) return;
+      const key = name.toLowerCase();
+      if (!profiles[key]) {
+        profiles[key] = {
+          name: name.charAt(0).toUpperCase() + name.slice(1),
+          xp: 0,
+          completedQuizzes: {},
+          checkedTps: []
+        };
+        saveProfiles();
+      }
+      currentStudentKey = key;
+      document.getElementById("login-screen").classList.add("hidden");
+      updateHeaderInfo();
+      render();
+      refreshInstallButtons();
+      showToast(`👋 Bonnes révisions ${profiles[key].name} !`);
+    }
+
+    function openLoginSwitcher() {
+      renderSavedProfiles();
+      document.getElementById("login-screen").classList.remove("hidden");
+      refreshInstallButtons();
+    }
+
+    function toggleDarkMode() {
+      const html = document.documentElement;
+      const isDark = html.classList.toggle("dark");
+      try { localStorage.setItem(DARK_KEY, isDark ? "1" : "0"); } catch (e) {}
+      const icon = document.getElementById("theme-icon");
+      if (icon) icon.textContent = isDark ? "☀️" : "🌙";
+    }
+
+    // =========================================================================
+    // 7. UTILITAIRES (MÉLANGE FISHER-YATES & NAVIGATION)
+    // =========================================================================
+    function shuffleIndices(n) {
+      const arr = Array.from({ length: n }, (_, i) => i);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function stopSarcomereLoop() {
+      if (sarcomereInterval) {
+        clearInterval(sarcomereInterval);
+        sarcomereInterval = null;
+      }
+      appState.sarcomerePlaying = false;
+    }
+
+    function switchMainSection(sec) {
+      stopSarcomereLoop();
+      appState.section = sec;
+      if (sec !== "chapters") {
+        appState.activeChapterId = null;
+      }
+      if (sec === "flash") {
+        const total = CHAPTERS.reduce((acc, c) => acc + c.arguments.length, 0);
+        appState.flashOrder = shuffleIndices(total);
+        appState.flashIndex = 0;
+        appState.flashFlipped = false;
+      }
+      ["chapters", "animations", "schemas", "flash", "tp"].forEach(k => {
+        const btn = document.getElementById("nav-" + k);
+        if (!btn) return;
+        if (k === sec) {
+          btn.className = "flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 transition text-emerald-600 dark:text-emerald-400 bg-emerald-50/90 dark:bg-emerald-950/60";
+        } else {
+          btn.className = "flex flex-col items-center justify-center gap-0.5 rounded-2xl my-1 transition text-slate-500 dark:text-slate-400";
+        }
+      });
+      render();
+      refreshInstallButtons();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function render() {
+      const main = document.getElementById("app-main");
+      if (!main) return;
+
+      if (appState.section === "animations") {
+        main.innerHTML = renderAnimationsLab();
+        return;
+      }
+      if (appState.section === "schemas") {
+        main.innerHTML = renderConceptsHub();
+        return;
+      }
+      if (appState.section === "flash") {
+        main.innerHTML = renderFlashArguments();
+        return;
+      }
+      if (appState.section === "tp") {
+        main.innerHTML = renderTpEceView();
+        return;
+      }
+      if (appState.activeChapterId) {
+        const chap = CHAPTERS.find(c => c.id === appState.activeChapterId);
+        if (chap) {
+          main.innerHTML = renderChapterDetail(chap);
+          return;
+        }
+      }
+      main.innerHTML = renderChaptersHub();
+      refreshInstallButtons();
+    }
+
+    // =========================================================================
+    // 8. VUE ACCUEIL : HUB DES CHAPITRES
+    // =========================================================================
+    function setThemeFilter(th) {
+      appState.themeFilter = th;
+      render();
+    }
+
+    function setSearchQuery(q) {
+      appState.searchQuery = q;
+      render();
+    }
+
+    function openChapter(chapId, tab = "summary") {
+      const chap = CHAPTERS.find(c => c.id === chapId);
+      if (!chap) return;
+      appState.section = "chapters";
+      appState.activeChapterId = chapId;
+      appState.chapterTab = tab;
+      appState.schemaChallengeMode = false;
+      appState.revealedConcepts = {};
+      initChapterQuizState(chap);
+      render();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function initChapterQuizState(chap) {
+      appState.quizAnswers = {};
+      appState.quizSubmitted = false;
+      appState.quizOrder = {};
+      chap.quiz.forEach((item, idx) => {
+        appState.quizOrder[idx] = shuffleIndices(item.opts.length);
+      });
+    }
+
+    function renderChaptersHub() {
+      const st = getCurrentStudent() || { completedQuizzes: {} };
+      const q = appState.searchQuery.trim().toLowerCase();
+      const filtered = CHAPTERS.filter(c => {
+        const matchTheme = appState.themeFilter === "ALL" || c.theme === appState.themeFilter;
+        const matchSearch = !q || c.title.toLowerCase().includes(q) || c.subtitle.toLowerCase().includes(q) || c.id.toLowerCase().includes(q);
+        return matchTheme && matchSearch;
+      });
+
+      const activeThemeInfo = appState.themeFilter !== "ALL" ? THEME_OVERVIEW[appState.themeFilter] : null;
+
+      return `
+        <div class="fade-slide space-y-4">
+          <!-- Bannière d'accueil + Bouton installation PWA -->
+          <div class="p-4 rounded-3xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-100">Programme Officiel · Spé SVT</div>
+                <h1 class="font-display font-extrabold text-lg sm:text-xl">📚 Mes 16 Chapitres de Terminale</h1>
+              </div>
+              <span class="px-3 py-1 rounded-2xl bg-white/20 text-xs font-extrabold shrink-0">
+                ${Object.keys(st.completedQuizzes || {}).length}/${CHAPTERS.length} validés
+              </span>
+            </div>
+
+            <button
+              type="button"
+              onclick="triggerInstallPWA()"
+              data-install-btn="true"
+              class="btn-bounce w-full py-2.5 px-4 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/25 text-white font-extrabold text-xs flex items-center justify-center gap-2"
+            >
+              <span>📲</span>
+              <span data-install-label="true">Ajouter sur l'écran d'accueil</span>
+            </button>
+          </div>
+
+          <!-- Recherche & Filtres par Thème -->
+          <div class="space-y-2.5">
+            <input
+              type="search"
+              value="${appState.searchQuery.replace(/"/g, "&quot;")}"
+              oninput="setSearchQuery(this.value)"
+              placeholder="🔍 Rechercher un chapitre, une notion (méiose, ATP, subduction...)"
+              class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <button onclick="setThemeFilter('ALL')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${appState.themeFilter === 'ALL' ? 'bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+                Tous (16)
+              </button>
+              ${Object.keys(THEME_OVERVIEW).map(tKey => `
+                <button onclick="setThemeFilter('${tKey}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${appState.themeFilter === tKey ? 'bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+                  ${tKey}
+                </button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${activeThemeInfo ? `
+            <!-- Encart Grande Idée Directrice du Thème -->
+            <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border-l-4 border-emerald-500 shadow-sm space-y-1.5">
+              <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-400">${activeThemeInfo.title}</div>
+              <p class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed"><strong>Idée clé :</strong> ${activeThemeInfo.bigIdea}</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Savoir-faire BAC :</strong> ${activeThemeInfo.skills}</p>
+            </div>
+          ` : ""}
+
+          <!-- Grille des chapitres -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${filtered.map(c => {
+              const bestScore = st.completedQuizzes ? st.completedQuizzes[c.id] : undefined;
+              const th = THEME_OVERVIEW[c.theme];
+              return `
+                <div onclick="openChapter('${c.id}')" class="btn-bounce cursor-pointer p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:border-emerald-400 dark:hover:border-emerald-600 transition flex flex-col justify-between gap-3">
+                  <div class="space-y-1.5">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="px-2.5 py-0.5 rounded-lg ${th.color} text-white text-[10px] font-extrabold">${c.id}</span>
+                      <div class="flex items-center gap-1">
+                        ${c.animId ? `<span class="px-2 py-0.5 rounded-lg bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 text-[10px] font-extrabold">🎬 Anim</span>` : ""}
+                        ${bestScore !== undefined ? `<span class="px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 text-[10px] font-extrabold">✓ ${bestScore}/${c.quiz.length}</span>` : ""}
+                      </div>
+                    </div>
+                    <h2 class="font-display font-extrabold text-sm sm:text-base text-slate-900 dark:text-white leading-snug">${c.title}</h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 line-clamp-2">${c.subtitle}</p>
+                  </div>
+                  <div class="flex items-center justify-between text-[11px] font-bold text-emerald-600 dark:text-emerald-400 pt-2 border-t border-slate-100 dark:border-slate-800">
+                    <span>Cours · Concepts · Quiz</span>
+                    <span>Ouvrir →</span>
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. VUE DÉTAIL D'UN CHAPITRE (RÉSUMÉ, CONCEPTS, ARGUMENTS, QUIZ)
+    // =========================================================================
+    function setChapterTab(tab) {
+      appState.chapterTab = tab;
+      render();
+    }
+
+    function toggleSchemaChallenge() {
+      appState.schemaChallengeMode = !appState.schemaChallengeMode;
+      appState.revealedConcepts = {};
+      render();
+    }
+
+    function toggleConceptReveal(idx) {
+      if (!appState.schemaChallengeMode) return;
+      appState.revealedConcepts[idx] = !appState.revealedConcepts[idx];
+      render();
+    }
+
+    function openAnimationFromChapter(animId) {
+      appState.activeAnimId = animId;
+      if (animId === "respiration") appState.animParam = 0;
+      else if (animId === "subduction") appState.animParam = 15;
+      switchMainSection("animations");
+    }
+
+    function renderChapterDetail(chap) {
+      const th = THEME_OVERVIEW[chap.theme];
+      return `
+        <div class="fade-slide space-y-4">
+          <!-- Retour + Titre -->
+          <div class="flex items-center justify-between gap-2">
+            <button onclick="appState.activeChapterId = null; render();" class="btn-bounce px-3.5 py-2 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-extrabold">
+              ← Retour aux chapitres
+            </button>
+            ${chap.animId ? `
+              <button onclick="openAnimationFromChapter('${chap.animId}')" class="btn-bounce px-3.5 py-2 rounded-2xl bg-violet-600 text-white text-xs font-extrabold shadow">
+                🎬 Lancer l'animation
+              </button>
+            ` : ""}
+          </div>
+
+          <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2">
+            <span class="inline-block px-2.5 py-0.5 rounded-lg ${th.color} text-white text-[10px] font-extrabold">${chap.id} · ${th.title}</span>
+            <h1 class="font-display font-extrabold text-lg sm:text-xl leading-snug">${chap.title}</h1>
+            <p class="text-xs text-slate-500 dark:text-slate-400">${chap.subtitle}</p>
+
+            <!-- 4 sous-onglets du chapitre -->
+            <div class="grid grid-cols-4 gap-1.5 pt-2">
+              ${[
+                { id: "summary", label: "📖 Cours" },
+                { id: "schema", label: "🔑 Concepts" },
+                { id: "arguments", label: "🧪 Preuves" },
+                { id: "quiz", label: "🎯 Quiz" }
+              ].map(t => `
+                <button onclick="setChapterTab('${t.id}')" class="py-2 rounded-xl text-xs font-extrabold transition ${
+                  appState.chapterTab === t.id
+                    ? "bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 shadow"
+                    : "bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300"
+                }">${t.label}</button>
+              `).join("")}
+            </div>
+          </div>
+
+          ${appState.chapterTab === "summary" ? renderSummaryTab(chap) : ""}
+          ${appState.chapterTab === "schema" ? renderConceptsTab(chap) : ""}
+          ${appState.chapterTab === "arguments" ? renderArgumentsTab(chap) : ""}
+          ${appState.chapterTab === "quiz" ? renderQuizTab(chap) : ""}
+        </div>
+      `;
+    }
+
+    function renderSummaryTab(chap) {
+      return `
+        <div class="space-y-3">
+          <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-2.5 shadow-sm">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">L'essentiel à retenir</div>
+            <ul class="space-y-2.5">
+              ${chap.summary.map(pt => `
+                <li class="flex items-start gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                  <span class="w-2 h-2 rounded-full bg-emerald-500 mt-2 shrink-0"></span>
+                  <span>${pt}</span>
+                </li>
+              `).join("")}
+            </ul>
+          </div>
+          <div class="p-4 rounded-3xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-1">
+            <div class="text-xs font-extrabold text-amber-800 dark:text-amber-300">💡 Point Méthode BAC</div>
+            <p class="text-xs sm:text-sm text-amber-900 dark:text-amber-100 leading-relaxed">${chap.bacTip}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderConceptsTab(chap) {
+      const th = THEME_OVERVIEW[chap.theme];
+      return `
+        <div class="space-y-3">
+          <div class="p-3.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-100">
+            <strong>Idée directrice (${chap.theme}) :</strong> ${th.bigIdea}
+          </div>
+
+          <div class="flex items-center justify-between gap-2">
+            <div class="text-xs font-extrabold text-slate-500 dark:text-slate-400">4 concepts exigibles du chapitre</div>
+            <button onclick="toggleSchemaChallenge()" class="btn-bounce px-3 py-1.5 rounded-xl text-xs font-extrabold ${
+              appState.schemaChallengeMode
+                ? "bg-amber-500 text-slate-950"
+                : "bg-slate-900 dark:bg-slate-800 text-white"
+            }">
+              ${appState.schemaChallengeMode ? "👁️ Tout afficher" : "🙈 Masquer les définitions"}
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            ${chap.concepts.map((c, idx) => {
+              const hidden = appState.schemaChallengeMode && !appState.revealedConcepts[idx];
+              return `
+                <div onclick="toggleConceptReveal(${idx})" class="${appState.schemaChallengeMode ? 'cursor-pointer btn-bounce' : ''} p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <span class="w-6 h-6 rounded-lg bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+                    <h3 class="font-display font-extrabold text-sm text-slate-900 dark:text-white">${c.title}</h3>
+                  </div>
+                  ${hidden ? `
+                    <div class="p-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-500 text-center">
+                      👆 Formule ta définition puis touche pour vérifier
+                    </div>
+                  ` : `
+                    <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">${c.def}</p>
+                  `}
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArgumentsTab(chap) {
+      return `
+        <div class="space-y-3">
+          ${chap.arguments.map((arg, i) => `
+            <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-1">
+              <div class="text-xs font-extrabold text-teal-600 dark:text-teal-400">🧪 Argument expérimental #${i + 1}</div>
+              <h3 class="font-display font-extrabold text-sm">${arg.title}</h3>
+              <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${arg.detail}</p>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function selectQuizOption(qIdx, origOptIdx) {
+      if (appState.quizSubmitted) return;
+      appState.quizAnswers[qIdx] = origOptIdx;
+      render();
+    }
+
+    function submitChapterQuiz(chapId) {
+      const chap = CHAPTERS.find(c => c.id === chapId);
+      if (!chap) return;
+      appState.quizSubmitted = true;
+      let score = 0;
+      chap.quiz.forEach((q, idx) => {
+        if (appState.quizAnswers[idx] === q.ans) score++;
+      });
+      const st = getCurrentStudent();
+      if (st) {
+        if (!st.completedQuizzes) st.completedQuizzes = {};
+        const prev = st.completedQuizzes[chap.id] || 0;
+        if (score >= prev) st.completedQuizzes[chap.id] = score;
+        saveProfiles();
+        addXP(score * 10, `🎯 Score : ${score}/${chap.quiz.length} (+${score * 10} XP)`);
+      }
+      render();
+    }
+
+    function retryChapterQuiz(chapId) {
+      const chap = CHAPTERS.find(c => c.id === chapId);
+      if (!chap) return;
+      initChapterQuizState(chap);
+      render();
+    }
+
+    function renderQuizTab(chap) {
+      const answeredCount = Object.keys(appState.quizAnswers).length;
+      let score = 0;
+      if (appState.quizSubmitted) {
+        chap.quiz.forEach((q, idx) => {
+          if (appState.quizAnswers[idx] === q.ans) score++;
+        });
+      }
+
+      return `
+        <div class="space-y-3.5">
+          ${appState.quizSubmitted ? `
+            <div class="p-4 rounded-3xl ${score >= Math.ceil(chap.quiz.length * 0.6) ? 'bg-emerald-600' : 'bg-amber-600'} text-white shadow flex items-center justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold opacity-90">Résultat du quiz</div>
+                <div class="font-display font-extrabold text-xl">${score} / ${chap.quiz.length} bonnes réponses</div>
+              </div>
+              <button onclick="retryChapterQuiz('${chap.id}')" class="btn-bounce px-4 py-2 rounded-2xl bg-white text-slate-900 font-extrabold text-xs">
+                🔄 Recommencer
+              </button>
+            </div>
+          ` : ""}
+
+          ${chap.quiz.map((item, qIdx) => {
+            const order = appState.quizOrder[qIdx] || [0, 1, 2, 3];
+            const chosen = appState.quizAnswers[qIdx];
+            return `
+              <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+                <div class="font-display font-extrabold text-xs sm:text-sm">${qIdx + 1}. ${item.q}</div>
+                <div class="space-y-1.5">
+                  ${order.map(origIdx => {
+                    const isSelected = chosen === origIdx;
+                    const isCorrect = origIdx === item.ans;
+                    let cls = "bg-slate-50 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200";
+                    if (appState.quizSubmitted) {
+                      if (isCorrect) cls = "bg-emerald-100 dark:bg-emerald-950/70 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold";
+                      else if (isSelected && !isCorrect) cls = "bg-rose-100 dark:bg-rose-950/70 border-rose-500 text-rose-900 dark:text-rose-200";
+                    } else if (isSelected) {
+                      cls = "bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 text-emerald-900 dark:text-emerald-200 font-bold";
+                    }
+                    return `
+                      <button type="button" onclick="selectQuizOption(${qIdx}, ${origIdx})" class="w-full text-left p-3 rounded-2xl border text-xs sm:text-sm transition ${cls}">
+                        ${item.opts[origIdx]}
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+                ${appState.quizSubmitted ? `
+                  <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs text-slate-600 dark:text-slate-300">
+                    <strong>Explication :</strong> ${item.exp}
+                  </div>
+                ` : ""}
+              </div>
+            `;
+          }).join("")}
+
+          ${!appState.quizSubmitted ? `
+            <button
+              type="button"
+              onclick="submitChapterQuiz('${chap.id}')"
+              class="btn-bounce w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-display font-extrabold text-sm shadow-lg"
+            >
+              ✅ Valider mes réponses (${answeredCount}/${chap.quiz.length})
+            </button>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 10. ONGLET 🔑 CONCEPTS (TOUS LES THÈMES + GRANDES IDÉES BAC)
+    // =========================================================================
+    function renderConceptsHub() {
+      return `
+        <div class="fade-slide space-y-4">
+          <div class="p-4 rounded-3xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white shadow">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-100">Synthèse Programme BAC</div>
+            <h1 class="font-display font-extrabold text-lg">🔑 Grandes Idées & Concepts Clés</h1>
+            <p class="text-xs text-indigo-100 mt-0.5">Toutes les idées directrices des 10 thèmes et l'accès direct aux fiches concepts.</p>
+          </div>
+
+          <div class="space-y-3">
+            ${Object.keys(THEME_OVERVIEW).map(tKey => {
+              const th = THEME_OVERVIEW[tKey];
+              const chaps = CHAPTERS.filter(c => c.theme === tKey);
+              return `
+                <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-2.5">
+                  <div class="inline-block px-2.5 py-1 rounded-xl ${th.color} text-white text-[11px] font-extrabold">${th.title}</div>
+                  <p class="text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed"><strong>Grande idée :</strong> ${th.bigIdea}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400"><strong>Savoir-faire BAC :</strong> ${th.skills}</p>
+                  <div class="flex flex-wrap gap-1.5 pt-1">
+                    ${chaps.map(c => `
+                      <button onclick="openChapter('${c.id}', 'schema')" class="btn-bounce px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-emerald-100 dark:hover:bg-emerald-950 text-xs font-extrabold text-slate-700 dark:text-slate-200">
+                        🔑 ${c.id} : ${c.title}
+                      </button>
+                    `).join("")}
+                  </div>
+                </div>
+              `;
+            }).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 11. ONGLET 🧪 ARGUMENTS ALÉATOIRES (FLASHCARDS RECTO/VERSO)
+    // =========================================================================
+    function getAllArgumentsFlat() {
+      const list = [];
+      CHAPTERS.forEach(c => {
+        c.arguments.forEach(a => {
+          list.push({ chapId: c.id, chapTitle: c.title, theme: c.theme, title: a.title, detail: a.detail });
+        });
+      });
+      return list;
+    }
+
+    function reshuffleFlashArguments() {
+      const all = getAllArgumentsFlat();
+      appState.flashOrder = shuffleIndices(all.length);
+      appState.flashIndex = 0;
+      appState.flashFlipped = false;
+      showToast("🔀 Paquet d'arguments mélangé !");
+      render();
+    }
+
+    function flipFlashCard() {
+      appState.flashFlipped = !appState.flashFlipped;
+      render();
+    }
+
+    function nextFlashCard(delta) {
+      const all = getAllArgumentsFlat();
+      if (all.length === 0) return;
+      appState.flashIndex = (appState.flashIndex + delta + all.length) % all.length;
+      appState.flashFlipped = false;
+      render();
+    }
+
+    function renderFlashArguments() {
+      const all = getAllArgumentsFlat();
+      if (appState.flashOrder.length !== all.length) {
+        appState.flashOrder = shuffleIndices(all.length);
+      }
+      const current = all[appState.flashOrder[appState.flashIndex]] || all[0];
+      const th = THEME_OVERVIEW[current.theme];
+
+      return `
+        <div class="fade-slide space-y-4">
+          <div class="p-4 rounded-3xl bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow flex items-center justify-between gap-2">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-amber-100">Tirage aléatoire · ${all.length} preuves</div>
+              <h1 class="font-display font-extrabold text-lg">🧪 Flash-Arguments BAC</h1>
+            </div>
+            <button onclick="reshuffleFlashArguments()" title="Mélanger le paquet" class="btn-bounce px-3.5 py-2 rounded-2xl bg-white/20 hover:bg-white/30 text-sm font-extrabold">
+              🔀 Mélanger
+            </button>
+          </div>
+
+          <!-- Carte Recto / Verso -->
+          <div onclick="flipFlashCard()" class="btn-bounce cursor-pointer min-h-[250px] p-6 rounded-3xl bg-white dark:bg-slate-900 border-2 ${appState.flashFlipped ? 'border-emerald-500' : 'border-slate-200 dark:border-slate-800'} shadow-md flex flex-col justify-between gap-4">
+            <div class="flex items-center justify-between gap-2">
+              <span class="px-2.5 py-1 rounded-xl ${th.color} text-white text-[10px] font-extrabold">${current.chapId} · ${current.chapTitle}</span>
+              <span class="text-xs font-extrabold text-slate-400">${appState.flashIndex + 1} / ${all.length}</span>
+            </div>
+
+            <div class="text-center space-y-3 my-auto">
+              ${!appState.flashFlipped ? `
+                <div class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">Expérience / Observation</div>
+                <h2 class="font-display font-extrabold text-lg sm:text-xl text-slate-900 dark:text-white">${current.title}</h2>
+                <p class="text-xs text-slate-400">👆 Touche la carte pour voir ce que cet argument démontre</p>
+              ` : `
+                <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">✅ Ce qu'il faut expliquer au BAC</div>
+                <p class="text-sm sm:text-base font-semibold text-slate-800 dark:text-slate-100 leading-relaxed">${current.detail}</p>
+              `}
+            </div>
+
+            <div class="text-center text-[11px] font-bold text-slate-400">
+              ${appState.flashFlipped ? "Touche pour retourner" : "Essaie de formuler la conclusion avant de retourner"}
+            </div>
+          </div>
+
+          <!-- Contrôles Précédent / Suivant -->
+          <div class="grid grid-cols-2 gap-3">
+            <button onclick="nextFlashCard(-1)" class="btn-bounce py-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-extrabold text-sm">
+              ← Précédent
+            </button>
+            <button onclick="nextFlashCard(1)" class="btn-bounce py-3.5 rounded-2xl bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950 font-extrabold text-sm shadow">
+              Suivant →
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 12. ONGLET 🔬 TP / ECE (LISTE DES TP + SAVOIR-FAIRE + LIENS OFFICIELS)
+    // =========================================================================
+    function setTpTab(tab) {
+      appState.tpTab = tab;
+      render();
+    }
+
+    function setTpThemeFilter(val) {
+      appState.tpThemeFilter = val;
+      render();
+    }
+
+    function toggleTpChecked(tpKey) {
+      const st = getCurrentStudent();
+      if (!st) return;
+      if (!Array.isArray(st.checkedTps)) st.checkedTps = [];
+      const idx = st.checkedTps.indexOf(tpKey);
+      if (idx >= 0) {
+        st.checkedTps.splice(idx, 1);
+        saveProfiles();
+        render();
+      } else {
+        st.checkedTps.push(tpKey);
+        saveProfiles();
+        addXP(5, "+5 XP · TP révisé !");
+        render();
+      }
+    }
+
+    function renderTpEceView() {
+      const st = getCurrentStudent() || { checkedTps: [] };
+      const checkedSet = new Set(st.checkedTps || []);
+      const totalDoneYear = ECE_TP_THEMES.reduce((acc, th) => acc + th.tps.filter(t => !t.notDone).length, 0);
+      const checkedCount = ECE_TP_THEMES.reduce(
+        (acc, th) => acc + th.tps.filter((t, i) => !t.notDone && checkedSet.has(`${th.id}_${i}`)).length,
+        0
+      );
+
+      const visibleThemes = appState.tpThemeFilter === "ALL"
+        ? ECE_TP_THEMES
+        : ECE_TP_THEMES.filter(th => th.id === appState.tpThemeFilter);
+
+      return `
+        <div class="fade-slide space-y-3.5">
+          <!-- En-tête TP & ECE -->
+          <div class="p-4 rounded-3xl bg-gradient-to-r from-cyan-600 to-teal-600 text-white shadow space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-cyan-100">Préparation Épreuves Pratiques</div>
+                <h1 class="font-display font-extrabold text-lg">🔬 Liste des TP & Savoir-Faire ECE</h1>
+              </div>
+              <div class="px-3 py-1.5 rounded-2xl bg-white/20 text-xs font-extrabold shrink-0">
+                ${checkedCount} / ${totalDoneYear} révisés
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-black/15">
+              <button onclick="setTpTab('list')" class="py-2 rounded-xl font-display font-extrabold text-xs transition ${appState.tpTab === 'list' ? 'bg-white text-teal-900 shadow' : 'text-cyan-50'}">
+                📋 TP de l'année
+              </button>
+              <button onclick="setTpTab('skills')" class="py-2 rounded-xl font-display font-extrabold text-xs transition ${appState.tpTab === 'skills' ? 'bg-white text-teal-900 shadow' : 'text-cyan-50'}">
+                🛠️ Capacités ECE
+              </button>
+            </div>
+          </div>
+
+          ${appState.tpTab === "list" ? `
+            <!-- Filtres par thème de TP -->
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+              <button onclick="setTpThemeFilter('ALL')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${appState.tpThemeFilter === 'ALL' ? 'bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+                Tous les thèmes
+              </button>
+              ${ECE_TP_THEMES.map(th => `
+                <button onclick="setTpThemeFilter('${th.id}')" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold transition ${appState.tpThemeFilter === th.id ? 'bg-slate-900 dark:bg-emerald-500 text-white dark:text-slate-950' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800'}">
+                  ${th.label}
+                </button>
+              `).join("")}
+            </div>
+
+            <!-- Liste des TP par thème -->
+            <div class="space-y-3">
+              ${visibleThemes.map(th => `
+                <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2.5 shadow-sm">
+                  <div class="inline-block px-2.5 py-1 rounded-xl ${th.badgeColor} text-white text-[11px] font-extrabold">
+                    ${th.label}
+                  </div>
+                  <div class="space-y-2">
+                    ${th.tps.map((tp, idx) => {
+                      const key = `${th.id}_${idx}`;
+                      const isChecked = checkedSet.has(key);
+                      return `
+                        <div onclick="${tp.notDone ? '' : `toggleTpChecked('${key}')`}" class="${tp.notDone ? 'opacity-65' : 'cursor-pointer btn-bounce'} p-3 rounded-2xl border transition ${
+                          isChecked
+                            ? 'bg-emerald-50/80 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800'
+                            : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200/80 dark:border-slate-700'
+                        }">
+                          <div class="flex items-start justify-between gap-2.5">
+                            <div class="space-y-1 min-w-0">
+                              <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-display font-extrabold text-xs sm:text-sm text-slate-900 dark:text-white">${tp.title}</span>
+                                ${tp.notDone ? `<span class="px-2 py-0.5 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 text-[10px] font-extrabold">Non fait cette année</span>` : ''}
+                              </div>
+                              <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+                                <strong class="text-teal-700 dark:text-teal-400">Savoir-faire :</strong> ${tp.skills}
+                              </p>
+                            </div>
+                            ${!tp.notDone ? `
+                              <div class="w-6 h-6 rounded-lg border-2 flex items-center justify-center text-xs font-extrabold shrink-0 mt-0.5 ${
+                                isChecked
+                                  ? 'bg-emerald-500 border-emerald-500 text-slate-950'
+                                  : 'border-slate-300 dark:border-slate-600 text-transparent'
+                              }">✓</div>
+                            ` : ''}
+                          </div>
+                        </div>
+                      `;
+                    }).join("")}
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          ` : `
+            <!-- Capacités expérimentales à maîtriser pour les ECE -->
+            <div class="space-y-3">
+              ${ECE_SKILLS_CATEGORIES.map(cat => `
+                <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 space-y-2.5 shadow-sm">
+                  <h2 class="font-display font-extrabold text-sm sm:text-base text-teal-700 dark:text-teal-400">${cat.title}</h2>
+                  <ul class="space-y-1.5">
+                    ${cat.items.map(item => `
+                      <li class="flex items-start gap-2 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                        <span class="w-1.5 h-1.5 rounded-full bg-teal-500 mt-2 shrink-0"></span>
+                        <span>${item}</span>
+                      </li>
+                    `).join("")}
+                  </ul>
+                </div>
+              `).join("")}
+            </div>
+          `}
+
+          <!-- Liens ressources officielles ECE -->
+          <div class="p-4 rounded-3xl bg-slate-900 text-white space-y-2 shadow">
+            <div class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400">Ressources officielles ECE</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <a href="https://disciplines.ac-toulouse.fr/svt/fiches-techniques" target="_blank" rel="noopener noreferrer" class="btn-bounce p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold flex items-center justify-between gap-2">
+                <span>📘 Fiches techniques SVT</span>
+                <span class="text-emerald-300">↗</span>
+              </a>
+              <a href="https://eduscol.education.fr/2561/banques-des-ece" target="_blank" rel="noopener noreferrer" class="btn-bounce p-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-xs font-extrabold flex items-center justify-between gap-2">
+                <span>🏛️ Banque nationale des ECE</span>
+                <span class="text-emerald-300">↗</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 13. LABO D'ANIMATIONS INTERACTIVES (MENU DÉROULANT + 6 SIMULATIONS)
+    // =========================================================================
+    function selectAnimation(animId) {
+      stopSarcomereLoop();
+      appState.activeAnimId = animId;
+      if (animId === "respiration") appState.animParam = 0;
+      else if (animId === "subduction") appState.animParam = 15;
+      appState.reflexStep = 0;
+      render();
+    }
+
+    function setAnimParam(val) {
+      appState.animParam = Number(val);
+      render();
+    }
+
+    // --- Contrôles Sarcomère ---
+    function toggleSarcomereCa() {
+      appState.sarcomereCa = !appState.sarcomereCa;
+      if (!appState.sarcomereCa) stopSarcomereLoop();
+      render();
+    }
+    function toggleSarcomereAtp() {
+      appState.sarcomereAtp = !appState.sarcomereAtp;
+      if (!appState.sarcomereAtp) stopSarcomereLoop();
+      render();
+    }
+    function stepSarcomere() {
+      if (!appState.sarcomereCa || !appState.sarcomereAtp) return;
+      appState.sarcomereStep = (appState.sarcomereStep + 1) % 4;
+      if (appState.sarcomereStep === 2) {
+        appState.sarcomereContract = Math.min(100, appState.sarcomereContract + 25);
+      }
+      render();
+    }
+    function toggleSarcomerePlay() {
+      if (!appState.sarcomereCa || !appState.sarcomereAtp) {
+        showToast("⚠️ Il faut à la fois du Ca²⁺ et de l'ATP pour contracter !");
+        return;
+      }
+      if (appState.sarcomerePlaying) {
+        stopSarcomereLoop();
+        render();
+        return;
+      }
+      appState.sarcomerePlaying = true;
+      sarcomereInterval = setInterval(() => {
+        if (!appState.sarcomereCa || !appState.sarcomereAtp || appState.sarcomereContract >= 100) {
+          stopSarcomereLoop();
+          render();
+          return;
+        }
+        stepSarcomere();
+      }, 650);
+      render();
+    }
+    function resetSarcomere() {
+      stopSarcomereLoop();
+      appState.sarcomereStep = 0;
+      appState.sarcomereContract = 0;
+      render();
+    }
+
+    // --- Contrôles Photosynthèse ---
+    function excitePhotoElectron() {
+      appState.photoStep = (appState.photoStep + 1) % 5;
+      if (appState.photoStep === 4) {
+        appState.photoAtpCount += 1;
+        if (appState.photoAtpCount % 2 === 0) appState.photoGlucoseCount += 1;
+      }
+      render();
+    }
+    function resetPhotoAnim() {
+      appState.photoStep = 0;
+      appState.photoAtpCount = 0;
+      appState.photoGlucoseCount = 0;
+      render();
+    }
+
+    // --- Contrôles Réflexe Myotatique ---
+    function triggerReflexTap() {
+      appState.reflexStep = 1;
+      render();
+      [2, 3, 4, 5].forEach((step, idx) => {
+        setTimeout(() => {
+          if (appState.activeAnimId === "reflex") {
+            appState.reflexStep = step;
+            render();
+          }
+        }, (idx + 1) * 750);
+      });
+    }
+
+    // --- Contrôles Méiose / Brassages ---
+    function setMeiosisMode(m) {
+      appState.meiosisMode = m;
+      appState.meiosisStep = 0;
+      render();
+    }
+    function stepMeiosis(delta) {
+      appState.meiosisStep = (appState.meiosisStep + delta + 4) % 4;
+      render();
+    }
+
+    function renderAnimationsLab() {
+      const active = ANIMATIONS_LIST.find(a => a.id === appState.activeAnimId) || ANIMATIONS_LIST[0];
+      return `
+        <div class="fade-slide space-y-4">
+          <div class="p-4 rounded-3xl bg-gradient-to-r from-violet-600 to-fuchsia-600 text-white shadow space-y-3">
+            <div>
+              <div class="text-[10px] font-extrabold uppercase tracking-wider text-violet-100">Simulations interactives · Hors-ligne</div>
+              <h1 class="font-display font-extrabold text-lg">🎬 Labo d'Animations SVT</h1>
+            </div>
+            <!-- Menu déroulant complet -->
+            <select
+              onchange="selectAnimation(this.value)"
+              class="w-full px-3.5 py-3 rounded-2xl bg-white text-slate-900 font-extrabold text-xs sm:text-sm shadow focus:outline-none focus:ring-2 focus:ring-amber-300"
+            >
+              ${ANIMATIONS_LIST.map(a => `
+                <option value="${a.id}" ${a.id === active.id ? "selected" : ""}>
+                  ${a.emoji} [${a.chapId}] ${a.title}
+                </option>
+              `).join("")}
+            </select>
+          </div>
+
+          <div class="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+            ${renderActiveAnimationBody(active.id)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderActiveAnimationBody(id) {
+      // 1. SARCOMÈRE (ACTINE / MYOSINE / Ca2+ / ATP)
+      if (id === "sarcomere") {
+        const ca = appState.sarcomereCa;
+        const atp = appState.sarcomereAtp;
+        const c = appState.sarcomereContract;
+        const shift = (c / 100) * 42;
+        const zLeft = 36 + shift;
+        const zRight = 384 - shift;
+        const lengthUm = (2.4 - (c / 100) * 0.8).toFixed(2);
+        const angle = appState.sarcomereStep === 2 ? -25 : appState.sarcomereStep === 1 ? 15 : 0;
+
+        let stateLabel = "Au repos : actine et myosine séparées.";
+        if (ca && !atp) stateLabel = "⚠️ RIGIDITÉ CADAVÉRIQUE (Rigor mortis) : Ca²⁺ présent mais sans ATP, les têtes de myosine restent collées à l'actine !";
+        else if (!ca) stateLabel = "⏸️ Muscle relâché : sans ions Ca²⁺, les sites de liaison sur l'actine restent masqués.";
+        else if (appState.sarcomereStep === 1) stateLabel = "1. Attachement : le Ca²⁺ libère les sites, la tête de myosine se fixe sur l'actine.";
+        else if (appState.sarcomereStep === 2) stateLabel = "2. Pivotement : libération d'ADP+Pi → la tête bascule et tire l'actine vers le centre !";
+        else if (appState.sarcomereStep === 3) stateLabel = "3. Détachement : une nouvelle molécule d'ATP se fixe et rompt le pont actomyosine.";
+
+        return `
+          <div class="space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-rose-50/70">
+              <svg viewBox="0 0 420 180" class="w-full h-auto">
+                <text x="210" y="18" text-anchor="middle" font-size="10" font-weight="800" fill="#881337">
+                  Longueur du sarcomère : ${lengthUm} µm (${c} % contracté)
+                </text>
+                <!-- Stries Z -->
+                <rect x="${zLeft}" y="30" width="8" height="125" rx="3" fill="#0f172a"/>
+                <rect x="${zRight}" y="30" width="8" height="125" rx="3" fill="#0f172a"/>
+                <text x="${zLeft + 4}" y="170" text-anchor="middle" font-size="8" font-weight="800" fill="#0f172a">Strie Z</text>
+                <text x="${zRight + 4}" y="170" text-anchor="middle" font-size="8" font-weight="800" fill="#0f172a">Strie Z</text>
+
+                <!-- Filaments fins d'actine (bleus) -->
+                <line x1="${zLeft + 8}" y1="54" x2="${zLeft + 128}" y2="54" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+                <line x1="${zLeft + 8}" y1="130" x2="${zLeft + 128}" y2="130" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+                <line x1="${zRight}" y1="54" x2="${zRight - 120}" y2="54" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+                <line x1="${zRight}" y1="130" x2="${zRight - 120}" y2="130" stroke="#2563eb" stroke-width="5" stroke-linecap="round"/>
+
+                <!-- Filament épais de myosine (rouge central) -->
+                <rect x="120" y="86" width="180" height="12" rx="6" fill="#e11d48"/>
+                <text x="210" y="95" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">MYOSINE</text>
+
+                <!-- Têtes de myosine pivotantes -->
+                ${[145, 175, 245, 275].map(x => `
+                  <g transform="rotate(${x < 210 ? angle : -angle} ${x} 86)">
+                    <line x1="${x}" y1="86" x2="${x}" y2="${ca ? 62 : 70}" stroke="#be123c" stroke-width="3"/>
+                    <circle cx="${x}" cy="${ca ? 60 : 69}" r="5" fill="${ca && !atp ? '#0f172a' : '#be123c'}"/>
+                  </g>
+                  <g transform="rotate(${x < 210 ? -angle : angle} ${x} 98)">
+                    <line x1="${x}" y1="98" x2="${x}" y2="${ca ? 122 : 114}" stroke="#be123c" stroke-width="3"/>
+                    <circle cx="${x}" cy="${ca ? 124 : 115}" r="5" fill="${ca && !atp ? '#0f172a' : '#be123c'}"/>
+                  </g>
+                `).join("")}
+
+                <!-- Badges Ca2+ et ATP -->
+                <rect x="12" y="8" width="58" height="16" rx="6" fill="${ca ? '#10b981' : '#cbd5e1'}"/>
+                <text x="41" y="19" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">Ca²⁺ : ${ca ? 'OUI' : 'NON'}</text>
+                <rect x="350" y="8" width="58" height="16" rx="6" fill="${atp ? '#f59e0b' : '#cbd5e1'}"/>
+                <text x="379" y="19" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">ATP : ${atp ? 'OUI' : 'NON'}</text>
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button onclick="toggleSarcomereCa()" class="btn-bounce py-2 px-2.5 rounded-xl text-xs font-extrabold ${ca ? 'bg-emerald-600 text-white' : 'bg-slate-200 dark:bg-slate-800 text-slate-600'}">
+                Ca²⁺ : ${ca ? 'Actif' : 'Absent'}
+              </button>
+              <button onclick="toggleSarcomereAtp()" class="btn-bounce py-2 px-2.5 rounded-xl text-xs font-extrabold ${atp ? 'bg-amber-500 text-slate-950' : 'bg-slate-200 dark:bg-slate-800 text-slate-600'}">
+                ATP : ${atp ? 'Actif' : 'Absent'}
+              </button>
+              <button onclick="toggleSarcomerePlay()" class="btn-bounce py-2 px-2.5 rounded-xl text-xs font-extrabold bg-rose-600 text-white">
+                ${appState.sarcomerePlaying ? '⏸️ Pause' : '▶️ Contracter'}
+              </button>
+              <button onclick="resetSarcomere()" class="btn-bounce py-2 px-2.5 rounded-xl text-xs font-extrabold bg-slate-900 dark:bg-slate-700 text-white">
+                ↺ Relâcher
+              </button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200">
+              ${stateLabel}
+            </div>
+          </div>
+        `;
+      }
+
+      // 2. PHOTOSYNTHÈSE (ÉLECTRON RESTE DANS CHAÎNE REDOX → RH2 ; FLÈCHE ATP → CALVIN)
+      if (id === "photosynthesis") {
+        const s = appState.photoStep;
+        const ePos = [
+          { x: 58, y: 112 },
+          { x: 90, y: 70 },
+          { x: 145, y: 66 },
+          { x: 195, y: 58 },
+          { x: 222, y: 42 }
+        ][s];
+        const msgs = [
+          "Clique sur le bouton pour envoyer un photon sur la chlorophylle a !",
+          "1. Excitation : le photon arrache un électron à la chlorophylle (photolyse de H₂O → ½ O₂ + 2 H⁺ + 2 e⁻).",
+          "2. Chaîne d'oxydoréduction : l'électron progresse dans la membrane du thylakoïde et permet l'accumulation de H⁺.",
+          "3. Réduction du transporteur : l'électron réduit R en RH₂ (il ne passe PAS par l'ATP synthase !).",
+          "4. Synthèse d'ATP & Cycle de Calvin : le gradient de H⁺ fait tourner l'ATP synthase → ATP + RH₂ partent alimenter le Cycle de Calvin (stroma) !"
+        ];
+
+        return `
+          <div class="space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-emerald-50/70">
+              <svg viewBox="0 0 420 195" class="w-full h-auto">
+                <defs>
+                  <marker id="arrPhoto" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                    <polygon points="0,0.5 6,3 0,5.5" fill="#d97706"/>
+                  </marker>
+                  <marker id="arrRedox" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+                    <polygon points="0,0.5 6,3 0,5.5" fill="#059669"/>
+                  </marker>
+                </defs>
+
+                <!-- Thylakoïde (gauche) -->
+                <rect x="12" y="20" width="225" height="162" rx="18" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                <text x="124" y="35" text-anchor="middle" font-size="8.5" font-weight="800" fill="#065f46">THYLAKOÏDE (Phase photochimique)</text>
+
+                <!-- Photosystème -->
+                <rect x="28" y="62" width="60" height="44" rx="10" fill="#10b981"/>
+                <text x="58" y="81" text-anchor="middle" font-size="7.5" font-weight="800" fill="#fff">Chloro. a</text>
+                <text x="58" y="94" text-anchor="middle" font-size="7" fill="#ecfdf5">☀️ Photon</text>
+                <text x="58" y="128" text-anchor="middle" font-size="7.2" font-weight="800" fill="#0284c7">H₂O → O₂ + H⁺</text>
+
+                <!-- Chaîne redox vers RH2 (et NON vers ATP synthase) -->
+                <path d="M88 76 L195 58" stroke="#059669" stroke-width="2.5" marker-end="url(#arrRedox)" class="${s >= 1 ? 'anim-flow' : ''}"/>
+                <rect x="195" y="40" width="38" height="22" rx="7" fill="#047857"/>
+                <text x="214" y="54" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">RH₂</text>
+
+                <!-- ATP synthase (en bas, actionnée par H+) -->
+                <circle cx="165" cy="142" r="21" fill="#f59e0b" class="${s >= 3 ? 'anim-spin' : ''}"/>
+                <text x="165" y="140" text-anchor="middle" font-size="6.8" font-weight="800" fill="#fff">ATP</text>
+                <text x="165" y="149" text-anchor="middle" font-size="6.5" font-weight="800" fill="#fff">synthase</text>
+                <text x="112" y="146" text-anchor="middle" font-size="7.5" font-weight="800" fill="#b45309">Flux H⁺ →</text>
+
+                <!-- Bille d'électron mobile -->
+                <circle cx="${ePos.x}" cy="${ePos.y}" r="6.5" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                <text x="${ePos.x}" y="${ePos.y + 2.5}" text-anchor="middle" font-size="7" font-weight="800" fill="#713f12">e⁻</text>
+
+                <!-- Stroma & Cycle de Calvin (droite) -->
+                <rect x="255" y="20" width="153" height="162" rx="18" fill="#fefce8" stroke="#ca8a04" stroke-width="2"/>
+                <text x="331" y="35" text-anchor="middle" font-size="8.5" font-weight="800" fill="#854d0e">STROMA (Phase chimique)</text>
+
+                <!-- Flèches RH2 et ATP vers Cycle de Calvin -->
+                <path d="M233 52 L280 76" stroke="#059669" stroke-width="2.2" marker-end="url(#arrRedox)" class="${s >= 4 ? 'anim-flow' : ''}"/>
+                <path d="M188 142 L282 120" stroke="#d97706" stroke-width="2.5" marker-end="url(#arrPhoto)" class="${s >= 4 ? 'anim-flow' : ''}"/>
+                <text x="236" y="146" text-anchor="middle" font-size="7.5" font-weight="800" fill="#b45309">ATP →</text>
+
+                <!-- Cycle de Calvin -->
+                <circle cx="332" cy="102" r="36" fill="none" stroke="#eab308" stroke-width="4" stroke-dasharray="10 5" class="${s >= 4 ? 'anim-spin' : ''}"/>
+                <text x="332" y="96" text-anchor="middle" font-size="8" font-weight="800" fill="#713f12">Cycle de</text>
+                <text x="332" y="107" text-anchor="middle" font-size="8" font-weight="800" fill="#713f12">Calvin</text>
+                <text x="332" y="58" text-anchor="middle" font-size="7.5" font-weight="800" fill="#0f172a">CO₂ + RubisCO ↓</text>
+                <text x="332" y="160" text-anchor="middle" font-size="8" font-weight="800" fill="#15803d">
+                  ATP : ${appState.photoAtpCount} · Glucides : ${appState.photoGlucoseCount}
+                </text>
+              </svg>
+            </div>
+
+            <div class="flex gap-2">
+              <button onclick="excitePhotoElectron()" class="btn-bounce flex-1 py-3 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow">
+                ⚡ Cliquer pour faire avancer l'électron (Étape ${s}/4)
+              </button>
+              <button onclick="resetPhotoAnim()" class="btn-bounce px-4 py-3 rounded-2xl bg-slate-200 dark:bg-slate-800 font-extrabold text-xs">
+                ↺
+              </button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200">
+              ${msgs[s]}
+            </div>
+          </div>
+        `;
+      }
+
+      // 3. RESPIRATION VS FERMENTATION (0 EFFORT = 0 ATP + FLÈCHE PYRUVATE)
+      if (id === "respiration") {
+        const effort = appState.animParam;
+        const isZero = effort === 0;
+        const isAnaerobic = effort >= 70;
+        const mode = isZero ? "Effort nul (0 % — Arrêt)" : effort < 70 ? "Effort modéré / Endurance (Aérobie)" : "Sprint Maximal (Anaérobie + Aérobie)";
+        const atpYield = isZero
+          ? "0 ATP produit (aucune sollicitation métabolique à l'arrêt)"
+          : isAnaerobic
+          ? "2 ATP / glucose par fermentation lactique (Rendement ≈ 2,1 %, rapide mais acidifiant)"
+          : "36 ATP / glucose par respiration mitochondriale (Rendement ≈ 38 %)";
+
+        return `
+          <div class="space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-amber-50/70">
+              <svg viewBox="0 0 420 195" class="w-full h-auto">
+                <defs>
+                  <marker id="arrResp" markerWidth="7" markerHeight="7" refX="5.5" refY="3.5" orient="auto">
+                    <polygon points="0,0.5 7,3.5 0,6.5" fill="${isZero ? '#cbd5e1' : '#059669'}"/>
+                  </marker>
+                </defs>
+
+                <rect x="10" y="16" width="168" height="164" rx="14" fill="#eff6ff" stroke="#2563eb" stroke-width="2"/>
+                <text x="94" y="33" text-anchor="middle" font-size="9" font-weight="800" fill="#1e40af">HYALOPLASME (Glycolyse)</text>
+                <text x="94" y="56" text-anchor="middle" font-size="8.2" font-weight="800" fill="${isZero ? '#94a3b8' : '#1e3a8a'}">
+                  ${isZero ? 'En attente de stimulus (0 ATP)' : 'Glucose → 2 Pyruvates + 2 ATP'}
+                </text>
+
+                ${isZero ? `
+                  <rect x="20" y="88" width="148" height="72" rx="10" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.5"/>
+                  <text x="94" y="120" text-anchor="middle" font-size="8.5" font-weight="800" fill="#64748b">⏸️ Effort à 0 %</text>
+                  <text x="94" y="136" text-anchor="middle" font-size="7.5" fill="#64748b">Augmente le curseur d'effort</text>
+                ` : isAnaerobic ? `
+                  <rect x="20" y="88" width="148" height="78" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+                  <text x="94" y="106" text-anchor="middle" font-size="8" font-weight="800" fill="#92400e">🔥 FERMENTATION LACTIQUE</text>
+                  <text x="94" y="124" text-anchor="middle" font-size="7.5" fill="#b45309">Pyruvate + R'H₂ → Lactate + R'</text>
+                  <text x="94" y="144" text-anchor="middle" font-size="8.2" font-weight="800" fill="#dc2626">2 ATP produits (sans O₂)</text>
+                ` : `
+                  <text x="94" y="118" text-anchor="middle" font-size="7.8" fill="#475569">Apport en O₂ suffisant :</text>
+                  <text x="94" y="134" text-anchor="middle" font-size="7.8" font-weight="800" fill="#059669">Pyruvate entre dans la mitochondrie</text>
+                `}
+
+                <!-- Flèche explicite reliant le hyaloplasme à la mitochondrie -->
+                <text x="205" y="61" text-anchor="middle" font-size="7.2" font-weight="800" fill="${isZero ? '#94a3b8' : '#047857'}">Pyruvate</text>
+                <line x1="180" y1="71" x2="225" y2="71" stroke="${isZero ? '#cbd5e1' : '#059669'}" stroke-width="3" marker-end="url(#arrResp)" class="${isZero ? '' : 'anim-flow'}"/>
+
+                <rect x="232" y="16" width="178" height="164" rx="18" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+                <text x="321" y="33" text-anchor="middle" font-size="9" font-weight="800" fill="#065f46">MITOCHONDRIE (Aérobie)</text>
+                <text x="321" y="56" text-anchor="middle" font-size="7.8" font-weight="800" fill="${isZero ? '#94a3b8' : '#047857'}">1. Cycle de Krebs → 6 CO₂ + R'H₂</text>
+                <text x="321" y="78" text-anchor="middle" font-size="7.8" font-weight="800" fill="${isZero ? '#94a3b8' : '#0284c7'}">2. Chaîne resp. + O₂ → H₂O</text>
+                <circle cx="321" cy="116" r="20" fill="${isZero ? '#94a3b8' : '#10b981'}" class="${isZero ? '' : 'anim-spin'}" style="animation-duration:${Math.max(0.5, 3 - effort / 38)}s"/>
+                <text x="321" y="119" text-anchor="middle" font-size="8" font-weight="800" fill="#fff">${isZero ? '0 ATP' : '32 ATP'}</text>
+                <text x="321" y="156" text-anchor="middle" font-size="8.8" font-weight="800" fill="${isZero ? '#64748b' : '#064e3b'}">
+                  ${isZero ? 'Production = 0 ATP' : 'Total Respiration = 36 ATP'}
+                </text>
+              </svg>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold">
+                <span>🏃 Intensité d'effort : ${effort} % (${mode})</span>
+              </div>
+              <input type="range" min="0" max="100" value="${effort}" oninput="setAnimParam(this.value)" class="w-full accent-amber-500 cursor-pointer" />
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200">
+                Bilan énergétique : ${atpYield}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      // 4. ARC RÉFLEXE MYOTATIQUE SIMPLE (SANS ANTAGONISTE, PLAQUE MOTRICE SUR LE MUSCLE)
+      if (id === "reflex") {
+        const s = appState.reflexStep;
+        const labels = [
+          "Appuie sur « Percuter le tendon » pour déclencher l'arc réflexe monosynaptique.",
+          "1. Étirement du fuseau neuromusculaire → naissance d'un train de PA (Message ÉLECTRIQUE codé en fréquence).",
+          "2. Voie sensitive (racine dorsale / ganglion rachidien) : les PA arrivent dans la substance grise de la moelle épinière.",
+          "3. Synapse médullaire : libération de neurotransmetteurs (Message CHIMIQUE codé en concentration).",
+          "4. Voie motrice (racine ventrale) : le motoneurone conduit les PA (Message ÉLECTRIQUE) jusqu'au muscle.",
+          "5. Plaque motrice SUR le muscle : libération d'acétylcholine (CHIMIQUE) → PA musculaire → contraction du muscle !"
+        ];
+
+        return `
+          <div class="space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-sky-50/70">
+              <svg viewBox="0 0 420 195" class="w-full h-auto">
+                <!-- Moelle épinière (droite) -->
+                <ellipse cx="348" cy="96" rx="58" ry="68" fill="#f8fafc" stroke="#475569" stroke-width="2"/>
+                <path d="M322 65 Q348 86 374 65 Q362 96 374 126 Q348 106 322 126 Q334 96 322 65 Z" fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+                <text x="348" y="22" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e293b">MOELLE ÉPINIÈRE</text>
+
+                <!-- Muscle effecteur (gauche) -->
+                <rect x="20" y="${s === 5 ? 64 : 58}" width="${s === 5 ? 112 : 124}" height="${s === 5 ? 74 : 84}" rx="34" fill="${s === 5 ? '#e11d48' : '#fb7185'}" stroke="#9f1239" stroke-width="2"/>
+                <text x="80" y="96" text-anchor="middle" font-size="9" font-weight="800" fill="#fff">MUSCLE</text>
+                <text x="80" y="109" text-anchor="middle" font-size="7.5" fill="#ffe4e6">${s === 5 ? 'CONTRACTÉ !' : 'Effecteur'}</text>
+
+                <!-- Voie sensitive (haut, bleue) -->
+                <path d="M126 72 C190 36, 255 36, 332 76" fill="none" stroke="${s >= 1 && s <= 3 ? '#2563eb' : '#94a3b8'}" stroke-width="3.2" class="${s === 1 || s === 2 ? 'anim-flow' : ''}"/>
+                <circle cx="235" cy="43" r="9" fill="#2563eb"/>
+                <text x="235" y="29" text-anchor="middle" font-size="7.2" font-weight="800" fill="#1e40af">Ganglion rachidien (Dorsale)</text>
+
+                <!-- Synapse médullaire -->
+                <circle cx="336" cy="96" r="8" fill="${s === 3 ? '#f59e0b' : '#94a3b8'}"/>
+                <text x="348" y="146" text-anchor="middle" font-size="7" font-weight="800" fill="#b45309">Synapse (Chimique)</text>
+
+                <!-- Voie motrice (bas, rouge) jusqu'à la plaque motrice SUR le muscle -->
+                <path d="M332 108 C265 156, 195 156, 118 124" fill="none" stroke="${s >= 4 ? '#dc2626' : '#94a3b8'}" stroke-width="3.2" class="${s === 4 ? 'anim-flow' : ''}"/>
+                <text x="235" y="168" text-anchor="middle" font-size="7.2" font-weight="800" fill="#991b1b">Motoneurone (Racine ventrale)</text>
+
+                <!-- Plaque motrice directement positionnée sur le muscle -->
+                <circle cx="114" cy="122" r="9" fill="${s === 5 ? '#f59e0b' : '#fef08a'}" stroke="#b45309" stroke-width="2"/>
+                <text x="82" y="158" text-anchor="middle" font-size="7.2" font-weight="800" fill="#92400e">Plaque motrice (ACh)</text>
+              </svg>
+            </div>
+
+            <button onclick="triggerReflexTap()" class="btn-bounce w-full py-3 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white font-extrabold text-xs sm:text-sm shadow">
+              🔨 Percuter le tendon (Lancer l'arc réflexe)
+            </button>
+
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200">
+              ${labels[s]}
+            </div>
+          </div>
+        `;
+      }
+
+      // 5. BRASSAGES INTRA- ET INTERCHROMOSOMIQUES
+      if (id === "meiosis") {
+        const mode = appState.meiosisMode;
+        const st = appState.meiosisStep;
+        const intraDesc = [
+          "Cellule mère diploïde (2n) avec 1 paire de chromosomes homologues portant les gènes liés (A,B) et (a,b).",
+          "Prophase I : appariement des homologues et formation d'un CHIASMA (crossing-over).",
+          "Anaphase I : séparation des homologues désormais porteurs de chromatides recombinées (A,b) et (a,B).",
+          "Fin de Méiose II : 4 gamètes génétiquement différents (2 parentaux AB/ab + 2 recombinés Ab/aB)."
+        ];
+        const interDesc = [
+          "Cellule mère diploïde (2n = 4) avec 2 paires indépendantes : Paire 1 (A/a) et Paire 2 (B/b).",
+          "Métaphase I — Disposition 1 (50 %) : A aligné avec B, et a aligné avec b.",
+          "Métaphase I — Disposition 2 (50 %) : A aligné avec b, et a aligné avec B.",
+          "Bilan global : séparation aléatoire en Anaphase I → 4 types de gamètes équiprobables (25 % AB, 25 % ab, 25 % Ab, 25 % aB)."
+        ];
+
+        return `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setMeiosisMode('intra')" class="py-2 rounded-xl text-xs font-extrabold ${mode === 'intra' ? 'bg-purple-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}">
+                🔀 Brassage Intrachromosomique
+              </button>
+              <button onclick="setMeiosisMode('inter')" class="py-2 rounded-xl text-xs font-extrabold ${mode === 'inter' ? 'bg-purple-600 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-600'}">
+                🎲 Brassage Interchromosomique
+              </button>
+            </div>
+
+            <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-purple-50/70">
+              <svg viewBox="0 0 420 175" class="w-full h-auto">
+                ${mode === "intra" ? `
+                  <text x="210" y="20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#581c87">
+                    Brassage Intrachromosomique — Étape ${st + 1}/4
+                  </text>
+                  ${st === 0 ? `
+                    <rect x="135" y="40" width="14" height="105" rx="7" fill="#2563eb"/>
+                    <rect x="155" y="40" width="14" height="105" rx="7" fill="#2563eb"/>
+                    <text x="152" y="160" text-anchor="middle" font-size="8.5" font-weight="800" fill="#1e40af">AB / AB</text>
+                    <rect x="250" y="40" width="14" height="105" rx="7" fill="#dc2626"/>
+                    <rect x="270" y="40" width="14" height="105" rx="7" fill="#dc2626"/>
+                    <text x="267" y="160" text-anchor="middle" font-size="8.5" font-weight="800" fill="#991b1b">ab / ab</text>
+                  ` : st === 1 ? `
+                    <rect x="165" y="40" width="14" height="105" rx="7" fill="#2563eb"/>
+                    <line x1="190" y1="45" x2="230" y2="140" stroke="#2563eb" stroke-width="12" stroke-linecap="round"/>
+                    <line x1="230" y1="45" x2="190" y2="140" stroke="#dc2626" stroke-width="12" stroke-linecap="round"/>
+                    <rect x="242" y="40" width="14" height="105" rx="7" fill="#dc2626"/>
+                    <circle cx="210" cy="92" r="10" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                    <text x="210" y="162" text-anchor="middle" font-size="8.5" font-weight="800" fill="#854d0e">⚡ Chiasma (Crossing-over en Prophase I)</text>
+                  ` : st === 2 ? `
+                    <rect x="105" y="42" width="14" height="100" rx="7" fill="#2563eb"/>
+                    <rect x="125" y="42" width="14" height="52" rx="5" fill="#2563eb"/>
+                    <rect x="125" y="92" width="14" height="50" rx="5" fill="#dc2626"/>
+                    <rect x="280" y="42" width="14" height="52" rx="5" fill="#dc2626"/>
+                    <rect x="280" y="92" width="14" height="50" rx="5" fill="#2563eb"/>
+                    <rect x="300" y="42" width="14" height="100" rx="7" fill="#dc2626"/>
+                    <text x="210" y="162" text-anchor="middle" font-size="8.5" font-weight="800" fill="#581c87">Séparation en Anaphase I (chromatides recombinées)</text>
+                  ` : `
+                    <circle cx="66" cy="92" r="36" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="66" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">AB</text>
+                    <circle cx="162" cy="92" r="36" fill="#fff" stroke="#9333ea" stroke-width="2.5"/>
+                    <text x="162" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#7e22ce">Ab*</text>
+                    <circle cx="258" cy="92" r="36" fill="#fff" stroke="#9333ea" stroke-width="2.5"/>
+                    <text x="258" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#7e22ce">aB*</text>
+                    <circle cx="354" cy="92" r="36" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+                    <text x="354" y="96" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">ab</text>
+                    <text x="210" y="156" text-anchor="middle" font-size="8" font-weight="800" fill="#581c87">* Gamètes recombinés issus du crossing-over</text>
+                  `}
+                ` : `
+                  <text x="210" y="20" text-anchor="middle" font-size="9.5" font-weight="800" fill="#581c87">
+                    Brassage Interchromosomique — Étape ${st + 1}/4
+                  </text>
+                  ${st === 0 ? `
+                    <rect x="130" y="42" width="14" height="62" rx="6" fill="#2563eb"/>
+                    <text x="137" y="116" text-anchor="middle" font-size="9" font-weight="800" fill="#1e40af">A</text>
+                    <rect x="160" y="42" width="14" height="62" rx="6" fill="#93c5fd"/>
+                    <text x="167" y="116" text-anchor="middle" font-size="9" font-weight="800" fill="#2563eb">a</text>
+                    <rect x="245" y="58" width="14" height="44" rx="6" fill="#dc2626"/>
+                    <text x="252" y="116" text-anchor="middle" font-size="9" font-weight="800" fill="#991b1b">B</text>
+                    <rect x="275" y="58" width="14" height="44" rx="6" fill="#fca5a5"/>
+                    <text x="282" y="116" text-anchor="middle" font-size="9" font-weight="800" fill="#dc2626">b</text>
+                  ` : st === 1 ? `
+                    <line x1="210" y1="36" x2="210" y2="144" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="2"/>
+                    <rect x="145" y="42" width="14" height="52" rx="6" fill="#2563eb"/>
+                    <rect x="145" y="102" width="14" height="36" rx="6" fill="#dc2626"/>
+                    <text x="112" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">AB</text>
+                    <rect x="260" y="42" width="14" height="52" rx="6" fill="#93c5fd"/>
+                    <rect x="260" y="102" width="14" height="36" rx="6" fill="#fca5a5"/>
+                    <text x="308" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">ab</text>
+                  ` : st === 2 ? `
+                    <line x1="210" y1="36" x2="210" y2="144" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="2"/>
+                    <rect x="145" y="42" width="14" height="52" rx="6" fill="#2563eb"/>
+                    <rect x="145" y="102" width="14" height="36" rx="6" fill="#fca5a5"/>
+                    <text x="112" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#7e22ce">Ab</text>
+                    <rect x="260" y="42" width="14" height="52" rx="6" fill="#93c5fd"/>
+                    <rect x="260" y="102" width="14" height="36" rx="6" fill="#dc2626"/>
+                    <text x="308" y="92" text-anchor="middle" font-size="11" font-weight="800" fill="#7e22ce">aB</text>
+                  ` : `
+                    <circle cx="66" cy="90" r="34" fill="#fff" stroke="#2563eb" stroke-width="2"/>
+                    <text x="66" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#1e40af">AB</text>
+                    <text x="66" y="102" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">25 %</text>
+                    <circle cx="162" cy="90" r="34" fill="#fff" stroke="#dc2626" stroke-width="2"/>
+                    <text x="162" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#991b1b">ab</text>
+                    <text x="162" y="102" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">25 %</text>
+                    <circle cx="258" cy="90" r="34" fill="#fff" stroke="#9333ea" stroke-width="2"/>
+                    <text x="258" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#7e22ce">Ab</text>
+                    <text x="258" y="102" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">25 %</text>
+                    <circle cx="354" cy="90" r="34" fill="#fff" stroke="#9333ea" stroke-width="2"/>
+                    <text x="354" y="88" text-anchor="middle" font-size="11" font-weight="800" fill="#7e22ce">aB</text>
+                    <text x="354" y="102" text-anchor="middle" font-size="8" font-weight="700" fill="#475569">25 %</text>
+                  `}
+                `}
+              </svg>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="stepMeiosis(-1)" class="btn-bounce py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-extrabold">← Étape précédente</button>
+              <button onclick="stepMeiosis(1)" class="btn-bounce py-2.5 rounded-xl bg-purple-600 text-white text-xs font-extrabold">Étape suivante →</button>
+            </div>
+
+            <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200">
+              ${mode === "intra" ? intraDesc[st] : interDesc[st]}
+            </div>
+          </div>
+        `;
+      }
+
+      // 6. SUBDUCTION ALPINE & FACIÈS MÉTAMORPHIQUES HP-BT
+      if (id === "subduction") {
+        const depth = Math.max(10, Math.min(90, appState.animParam || 15));
+        const px = 62 + ((depth - 10) / 80) * 235;
+        const py = 46 + ((depth - 10) / 80) * 116;
+
+        let facies = "Faciès Schiste vert (Chlorite + Actinote)";
+        let info = "Croûte océanique hydratée près de la dorsale puis début d'enfouissement (BP-BT).";
+        let color = "#10b981";
+        if (depth >= 35 && depth < 62) {
+          facies = "Faciès Schiste bleu (Glaucophane bleu)";
+          info = "Enfouissement en subduction (~35–60 km) : déshydratation du métagabbro et apparition de glaucophane (HP-BT).";
+          color = "#2563eb";
+        } else if (depth >= 62) {
+          facies = "Faciès Éclogite (Grenat rouge + Jadéite verte)";
+          info = "Subduction profonde (> 60 km, très HP-BT) : déshydratation intense déclenchant la fusion partielle du manteau sus-jacent !";
+          color = "#dc2626";
+        }
+
+        return `
+          <div class="space-y-3">
+            <div class="rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-700 bg-slate-900">
+              <svg viewBox="0 0 420 190" class="w-full h-auto">
+                <!-- Zones des 3 faciès clairement colorées et légendées -->
+                <polygon points="36,34 155,34 195,90 76,90" fill="#10b981" opacity="${depth < 35 ? '0.45' : '0.18'}"/>
+                <polygon points="155,34 255,90 295,136 195,90" fill="#2563eb" opacity="${depth >= 35 && depth < 62 ? '0.55' : '0.2'}"/>
+                <polygon points="255,90 365,155 320,178 215,126" fill="#dc2626" opacity="${depth >= 62 ? '0.55' : '0.2'}"/>
+
+                <!-- Panneau plongeant -->
+                <path d="M20 44 L110 44 L330 168" fill="none" stroke="#94a3b8" stroke-width="18" stroke-linecap="round"/>
+
+                <!-- Étiquettes des faciès -->
+                <text x="92" y="26" text-anchor="middle" font-size="8" font-weight="800" fill="#6ee7b7">1. SCHISTE VERT</text>
+                <text x="242" y="66" text-anchor="middle" font-size="8" font-weight="800" fill="#93c5fd">2. SCHISTE BLEU</text>
+                <text x="348" y="138" text-anchor="middle" font-size="8" font-weight="800" fill="#fca5a5">3. ÉCLOGITE</text>
+
+                <!-- Échantillon de métagabbro plongeant -->
+                <circle cx="${px}" cy="${py}" r="11" fill="${color}" stroke="#ffffff" stroke-width="2.5"/>
+                <text x="${px}" y="${py + 3}" text-anchor="middle" font-size="7" font-weight="800" fill="#fff">${depth}km</text>
+              </svg>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs font-extrabold">
+                <span>🌋 Profondeur d'enfouissement : ${depth} km</span>
+                <span style="color:${color}">${facies}</span>
+              </div>
+              <input type="range" min="10" max="90" value="${depth}" oninput="setAnimParam(this.value)" class="w-full accent-violet-600 cursor-pointer" />
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-200">
+                ${info}
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return "";
+    }
+
+    // =========================================================================
+    // 14. INITIALISATION AU CHARGEMENT + SERVICE WORKER HORS-LIGNE
+    // =========================================================================
+    function initApp() {
+      // Thème sombre mémorisé
+      try {
+        if (localStorage.getItem(DARK_KEY) === "1") {
+          document.documentElement.classList.add("dark");
+          const icon = document.getElementById("theme-icon");
+          if (icon) icon.textContent = "☀️";
+        }
+      } catch (e) {}
+
+      loadProfiles();
+      renderSavedProfiles();
+      refreshInstallButtons();
+
+      // Enregistrement du Service Worker pour le mode hors-ligne et l'installation PWA
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./sw.js").catch(() => {
+          // Ignore en environnement preview local sans sw.js
+        });
+      }
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>

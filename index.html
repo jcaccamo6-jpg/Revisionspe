@@ -1,0 +1,1742 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>SVT Terminale — Révisions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .perspective { perspective: 1000px; }
+    .preserve-3d { transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); }
+    .backface-hidden { backface-visibility: hidden; }
+    .rotate-y-180 { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 min-h-screen flex justify-center">
+
+  <!-- Conteneur Mobile-First -->
+  <div id="app" class="w-full max-w-[480px] min-h-screen bg-slate-50 dark:bg-slate-900 shadow-2xl flex flex-col relative pb-20">
+    <!-- En-tête -->
+    <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-700 flex items-center justify-center text-white font-extrabold text-sm shadow">
+          SVT
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold tracking-tight leading-tight">Terminale Spécialité</h1>
+          <p id="header-subtitle" class="text-[11px] text-slate-500 dark:text-slate-400">10 Thèmes • 20 Chapitres</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="progress-badge" class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300">
+          0/20 revus
+        </span>
+        <button onclick="toggleDarkMode()" aria-label="Thème sombre" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">
+          <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Zone de contenu dynamique -->
+    <main id="main-content" class="flex-1 p-4 space-y-4 overflow-y-auto"></main>
+
+    <!-- Modale Définition Mot-clé -->
+    <div id="def-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-black/50 backdrop-blur-xs p-4" onclick="closeDefModal(event)">
+      <div class="w-full max-w-[440px] bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-3" onclick="event.stopPropagation()">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Notion clé du cours</span>
+          <button onclick="closeDefModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg font-bold px-2">✕</button>
+        </div>
+        <h3 id="def-title" class="text-base font-extrabold text-slate-900 dark:text-white"></h3>
+        <p id="def-body" class="text-sm leading-relaxed text-slate-600 dark:text-slate-300"></p>
+      </div>
+    </div>
+
+    <!-- Barre de navigation inférieure fixe -->
+    <nav class="fixed bottom-0 w-full max-w-[480px] z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 grid grid-cols-4 py-1.5 px-2">
+      <button onclick="switchTab('cours')" data-tab="cours" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-emerald-600 dark:text-emerald-400 font-bold">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span class="text-[11px]">Cours</span>
+      </button>
+      <button onclick="switchTab('plan')" data-tab="plan" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+        <span class="text-[11px]">Plan BAC</span>
+      </button>
+      <button onclick="switchTab('flashcards')" data-tab="flashcards" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+        <span class="text-[11px]">Flashcards</span>
+      </button>
+      <button onclick="switchTab('prof')" data-tab="prof" class="nav-btn flex flex-col items-center justify-center py-1 rounded-xl text-slate-500 dark:text-slate-400">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+        <span class="text-[11px]">Prof</span>
+      </button>
+    </nav>
+  </div>
+
+<script>
+/* ============================================================================
+   BASE DE DONNÉES PÉDAGOGIQUE DU PROFESSEUR (10 THÈMES — 20 CHAPITRES)
+   ============================================================================ */
+const DEFAULT_COURS_DATA = {
+  definitions: {
+    clone: { title: "Clone cellulaire", text: "Ensemble de cellules génétiquement identiques issues d'une même cellule initiale par mitoses successives. En raison des erreurs rares de réplication (1/10⁹ nucléotides), un individu adulte est en réalité une mosaïque de clones." },
+    somatique: { title: "Cellule somatique vs germinale", text: "Une cellule somatique constitue les tissus du corps : une mutation qui l'affecte n'est pas transmise à la descendance. Une cellule germinale donne naissance aux gamètes : sa mutation peut être transmise." },
+    brassage: { title: "Brassages inter et intrachromosomiques", text: "En prophase I de méiose, les chiasmas permettent des crossing-over (brassage intrachromosomique entre gènes liés). En anaphase I, la séparation aléatoire des paires de chromosomes homologues réalise le brassage interchromosomique (gènes indépendants)." },
+    co_inegal: { title: "Crossing-over inégal", text: "Échange inégal de portions de chromatides entre chromosomes homologues mal alignés en méiose. Il conduit à la duplication d'un gène sur un chromosome, à l'origine des familles multigéniques (ex. gènes des opsines)." },
+    aneuploidie: { title: "Anomalie chromosomique (Aneuploïdie)", text: "Anomalie du nombre de chromosomes due à une non-disjonction en méiose : trisomie (3 exemplaires, ex. trisomie 21 / syndrome de Down) ou monosomie (1 seul exemplaire, ex. monosomie X / syndrome de Turner)." },
+    thg: { title: "Transfert horizontal de gènes (THG)", text: "Transmission d'ADN d'un organisme à un autre sans reproduction (transformation bactérienne, conjugaison par plasmides, ou via des virus). Ex. : gène de la syncytine d'origine virale chez les mammifères." },
+    endosymbiose: { title: "Endosymbiose", text: "Association durable à bénéfice réciproque où un organisme vit à l'intérieur des cellules de son hôte. L'endocytose ancienne d'une bactérie respiratoire et d'une cyanobactérie a donné respectivement les mitochondries et les chloroplastes." },
+    hw: { title: "Équilibre de Hardy-Weinberg", text: "Modèle théorique d'une population diploïde idéale (effectif infini, panmixie, absence de mutation, de migration, de sélection et de dérive) dans laquelle les fréquences alléliques et génotypiques restent constantes au fil des générations." },
+    derive: { title: "Dérive génétique", text: "Modification aléatoire de la fréquence des allèles d'une génération à l'autre, d'autant plus rapide et marquée que l'effectif de la population est faible (ex. maladie génétique fréquente chez les Afrikaners)." },
+    phenotype_etendu: { title: "Phénotype étendu", text: "Concept de Richard Dawkins désignant l'expression des gènes au-delà du corps de l'individu : constructions innées (barrage du castor, termitière) ou manipulation parasitaire (guêpe et coccinelle)." },
+    chronologie_rel: { title: "Principes de chronologie relative", text: "Superposition, recoupement, inclusion (ex. enclave de péridotite dans un basalte), continuité et identité paléontologique (fossiles stratigraphiques) permettent d'ordonner les événements géologiques sans âge chiffré." },
+    isochrone: { title: "Droite isochrone (Rb/Sr)", text: "Droite obtenue en reportant ⁸⁷Sr/⁸⁶Sr en fonction de ⁸⁷Rb/⁸⁶Sr pour différents minéraux d'une même roche. Son coefficient directeur a permet de calculer l'âge : t = ln(a + 1) / λ." },
+    ophiolite: { title: "Ophiolite et métamorphisme HP-BT", text: "Fragments de lithosphère océanique charriés en altitude (péridotite, gabbro, basalte en coussins). Lors de la subduction, le gabbro se transforme en schiste vert (actinote + chlorite), schiste bleu (glaucophane) puis éclogite (grenat)." },
+    wilson: { title: "Cycle de Wilson", text: "Cycle géodynamique complet d'ouverture et de fermeture océanique en 5 étapes : 1. Rifting, 2. Océanisation, 3. Subduction, 4. Collision (orogenèse), 5. Érosion." },
+    seves: { title: "Xylème et Phloème", text: "Le xylème (cellules mortes lignifiées) transporte la sève brute (eau + ions minéraux) des racines vers les feuilles grâce à la transpiration. Le phloème (tubes criblés vivants) distribue la sève élaborée (sucres, acides aminés)." },
+    auxine: { title: "Auxine et tropismes", text: "Hormone végétale synthétisée à l'apex qui stimule l'élongation cellulaire. Sa répartition asymétrique sous l'effet de la lumière ou de la gravité oriente la croissance (phototropisme, gravitropisme)." },
+    photosynthese: { title: "Photosynthèse (2 phases)", text: "1. Phase photochimique (thylakoïdes) : oxydation de l'eau (2 H₂O + 2 R → 2 RH₂ + O₂) et synthèse d'ATP. 2. Phase chimique / cycle de Calvin (stroma) : fixation du CO₂ sur le RuBP par la RubisCO pour produire du glucose (18 ATP + 12 RH₂)." },
+    coevolution: { title: "Coévolution plante-pollinisateur", text: "Évolution conjointe des adaptations florales (nectar, pigments anthocyanes, forme de la corolle) et des caractères des animaux pollinisateurs (trompe de l'abeille), favorisant la pollinisation croisée." },
+    domestication: { title: "Syndrome de domestication", text: "Ensemble des caractères sélectionnés par l'humain chez les plantes cultivées (perte de dispersion des graines, gigantisme des organes consommés, baisse de toxicité/amertume, ex. riz gluant, carotte)." },
+    d18o: { title: "Thermomètre isotopique δ¹⁸O", text: "Dans les glaces polaires, plus il fait froid, plus le δ¹⁸O est faible (pauvre en ¹⁸O lourd). Inversement, dans les foraminifères marins, plus il fait froid, plus le δ¹⁸O de l'océan et des tests calcaires est élevé." },
+    milankovitch: { title: "Paramètres orbitaux de Milankovitch", text: "Variations cycliques de l'orbite terrestre (excentricité 100 000 ans, obliquité 43 000 ans, précession 23 000 ans) modulant l'insolation et déclenchant des cycles glaciaire/interglaciaire amplifiés par les rétroactions (albédo, solubilité du CO₂)." },
+    pa: { title: "Potentiel d'action (PA)", text: "Inversion transitoire et polarisée du potentiel de membrane (-70 mV → +30 mV) obéissant à la loi du tout ou rien, propagée sans atténuation (> 50 m/s) le long de l'axone et codée en fréquence." },
+    sommation: { title: "Sommation spatiale et temporelle", text: "Le corps cellulaire du motoneurone intègre en permanence les potentiels postsynaptiques excitateurs (PPSE) et inhibiteurs (PPSI). Si la somme dépasse le seuil d'excitation, des PA sont générés." },
+    sarcomere: { title: "Sarcomère et cycle de contraction", text: "Unité contractile de la myofibrille formée de filaments fins d'actine et épais de myosine. En présence de Ca²⁺ et d'ATP, les têtes de myosine s'attachent à l'actine, pivotent (hydrolyse d'ATP en ADP+Pi) et se détachent (nouvel ATP)." },
+    glycemie: { title: "Régulation de la glycémie", text: "Maintien de la glycémie autour de 1 g/L par le pancréas endocrine : l'insuline (cellules β) est hypoglycémiante (transporteurs GLUT et glycogénogenèse) ; le glucagon (cellules α) est hyperglycémiant (glycogénolyse hépatique)." },
+    stress_aigu: { title: "Axe corticotrope et stress aigu", text: "1. Alarme (rapide) : hypothalamus → médullosurrénale → adrénaline. 2. Résistance (plus lente) : hypothalamus (CRH) → hypophyse (ACTH) → corticosurrénale → cortisol. 3. Résilience : rétrocontrôle négatif du cortisol." }
+  },
+
+  themes: [
+    {
+      id: "t1",
+      num: "Thème 1",
+      title: "Stabilité et variabilité des génomes",
+      color: "emerald",
+      planBac: {
+        notions: "Clone cellulaire, mutations et variabilité entre cellules, cellules somatiques / germinales, haploïde / diploïde, homozygote / hétérozygote, allèles dominants / récessifs / codominants, méiose et fécondation, brassages inter et intrachromosomiques, familles multigéniques, anomalies chromosomiques.",
+        schemas: "Méiose complète à connaître sur le bout des doigts. Bien respecter les conventions d'écriture. Échiquiers et résultats : croisement 1 gène, 2 gènes indépendants (4×25%), 2 gènes liés avec crossing-over. Schéma du crossing-over inégal et origine de la trisomie/monosomie.",
+        exemples: "Gènes de la drosophile et du pois (lisse/ridé), groupes sanguins (codominance A/B), mucoviscidose (gène CFTR, >412 allèles), gène BRCA (cancer du sein), famille multigénique des opsines rétiniennes, trisomie 21 (Down), monosomie X (Turner)."
+      },
+      chapters: [
+        {
+          id: "t1-c1",
+          num: "Chapitre 1",
+          title: "L'origine du phénotype et la transmission du patrimoine",
+          summary: [
+            "Toutes les cellules d'un organisme proviennent de la cellule-œuf par mitoses successives et forment théoriquement des [[clone|clones]] génétiquement identiques (ex. renouvellement des entérocytes intestinaux). Toutefois, la réplication de l'ADN commet environ 1 erreur pour 10⁹ nucléotides copiés : sur 6 milliards de nucléotides et 10¹⁷ mitoses au cours d'une vie, chaque individu devient une mosaïque de clones.",
+            "Une mutation affectant une [[somatique|cellule somatique]] n'est pas transmise à la descendance, contrairement à une mutation touchant une cellule germinale.",
+            "Lors de la méiose (passage de la cellule diploïde 2n aux gamètes haploïdes n), deux mécanismes créent une immense diversité génétique : le [[brassage|brassage intrachromosomique]] en prophase I (crossing-over au niveau des chiasmas entre chromosomes homologues, recombinant les gènes liés) et le brassage interchromosomique en anaphase I (disjonction aléatoire des paires de chromosomes homologues, brassant les gènes indépendants).",
+            "La fécondation réunit au hasard deux gamètes haploïdes et rétablit la diploïdie. Selon les allèles reçus (homozygote ou hétérozygote), l'allèle dominant masque l'allèle récessif (ou les deux s'expriment en cas de codominance, comme les allèles A et B)."
+          ],
+          arguments: [
+            "Observation microscopique des figures de méiose et des chiasmas dans des cellules de racines d'ail en croissance.",
+            "Croisement monohybride du pois (lisse L / ridé r) : génération F1 100% lisse hétérozygote, génération F2 donnant 75% de pois lisses et 25% de pois ridés.",
+            "Croisement chez la drosophile avec gène porté par les chromosomes sexuels : répartition phénotypique différente selon le sexe des descendants.",
+            "Test-cross (croisement-test) sur 2 gènes indépendants : 4 phénotypes équiprobables (25% parentaux paternels, 25% parentaux maternels, 2 × 25% recombinés) attestant du brassage interchromosomique.",
+            "Test-cross sur 2 gènes liés : majorité de phénotypes parentaux et faible proportion de phénotypes recombinés témoignant de crossing-over rares (brassage intrachromosomique)."
+          ],
+          schema: {
+            type: "t1-c1",
+            title: "Méiose, brassages génétiques et fécondation",
+            items: [
+              { num: 1, x: 75, y: 55, label: "Prophase I — Crossing-over (chiasma)", desc: "Échange de portions de chromatides entre chromosomes homologues appariés : brassage intrachromosomique des gènes liés." },
+              { num: 2, x: 180, y: 55, label: "Anaphase I — Disjonction aléatoire", desc: "Séparation indépendante des paires de chromosomes homologues : brassage interchromosomique des gènes portés par des chromosomes différents." },
+              { num: 3, x: 285, y: 55, label: "Gamètes haploïdes (n)", desc: "Chaque gamète ne contient qu'un seul exemplaire de chaque chromosome et donc un seul allèle par gène." },
+              { num: 4, x: 180, y: 165, label: "Fécondation et cellule-œuf (2n)", desc: "Fusion aléatoire de deux gamètes haploïdes rétablissant la diploïdie et créant une combinaison allélique unique." }
+            ]
+          },
+          quiz: [
+            { q: "Quel est le taux d'erreur moyen lors de la réplication de l'ADN ?", options: ["1 erreur pour 10³ nucléotides", "1 erreur pour 10⁹ nucléotides", "1 erreur pour 10¹⁷ nucléotides", "Aucune erreur grâce aux enzymes"], answer: 1, exp: "Le taux d'erreur est d'environ 1 nucléotide pour 10⁹ nucléotides copiés, ce qui suffit sur 10¹⁷ mitoses à faire de l'organisme une mosaïque de clones." },
+            { q: "Un test-cross impliquant deux gènes indépendants donne :", options: ["75% parentaux et 25% recombinés", "100% d'individus homogènes", "4 phénotypes équiprobables à 25% chacun", "Une différence selon le sexe"], answer: 2, exp: "La séparation aléatoire des paires de chromosomes homologues produit 4 types de gamètes équiprobables (25% chacun)." },
+            { q: "À quel moment précis se produit le brassage intrachromosomique ?", options: ["En prophase I de méiose (chiasmas)", "En anaphase II de méiose", "Lors de la réplication en interphase", "Au moment de la fécondation"], answer: 0, exp: "Les crossing-over s'effectuent entre chromatides homologues appariées lors de la prophase I de méiose." },
+            { q: "Une mutation survenue dans une cellule somatique :", options: ["Est transmise à 50% des enfants", "Est transmise uniquement aux filles", "N'est pas transmise à la descendance", "Provoque toujours une trisomie"], answer: 2, exp: "Seules les mutations affectant les cellules germinales (à l'origine des gamètes) peuvent être transmises lors de la reproduction sexuée." }
+          ]
+        },
+        {
+          id: "t1-c2",
+          num: "Chapitre 2",
+          title: "Les accidents génétiques",
+          summary: [
+            "Des anomalies peuvent survenir lors de la méiose et enrichir ou déséquilibrer les génomes. Lors d'un [[co_inegal|crossing-over inégal]] (mauvais alignement des chromosomes homologues en méiose), un chromosome reçoit un fragment supplémentaire tandis que l'autre le perd : la duplication génique suivie de mutations indépendantes engendre une famille multigénique.",
+            "Des échanges entre chromosomes non homologues (translocations), des fusions ou des scissions chromosomiques modifient le caryotype et peuvent conduire à un isolement reproducteur et à une spéciation.",
+            "Une non-disjonction des chromosomes homologues (en anaphase I) ou des chromatides sœurs (en anaphase II) entraîne des [[aneuploidie|anomalies du nombre de chromosomes]] : trisomies (ex. trisomie 21) ou monosomies (ex. monosomie X). La non-séparation de l'ensemble du lot chromosomique suivie de fécondation entraîne une polyploïdisation (fréquente chez les plantes).",
+            "En génétique humaine, le calcul de risque par arbre généalogique, le diagnostic prénatal (clarté nucale, caryotype), le séquençage moléculaire et les bases de données bioinformatiques permettent d'identifier les allèles mutés."
+          ],
+          arguments: [
+            "Famille multigénique des gènes des opsines (pigments rétiniens humains permettant la vision des couleurs) issue de duplications par crossing-over inégal.",
+            "Trisomie 21 (syndrome de Down) et monosomie X (syndrome de Turner) illustrant des aneuploïdies viables.",
+            "Polyploïdisation chez les plantes créant une barrière reproductive immédiate avec l'espèce parentale (spéciation).",
+            "Séquençage du gène BRCA pour évaluer la prédisposition génétique au cancer du sein.",
+            "Mutualisation bioinformatique internationale permettant d'identifier plus de 412 allèles mutés du gène CFTR responsables de la mucoviscidose."
+          ],
+          schema: {
+            type: "t1-c2",
+            title: "Duplication génique (crossing-over inégal) et aneuploïdie",
+            items: [
+              { num: 1, x: 80, y: 55, label: "Mauvais alignement en Méiose I", desc: "Les séquences répétées favorisent un décalage entre les deux chromosomes homologues lors de l'appariement." },
+              { num: 2, x: 250, y: 55, label: "Duplication + Délétion", desc: "Un chromosome récupère deux copies du gène (famille multigénique des opsines), l'autre perd le segment." },
+              { num: 3, x: 95, y: 165, label: "Non-disjonction chromosomique", desc: "Les deux chromosomes d'une même paire migrent vers le même pôle lors de la méiose." },
+              { num: 4, x: 255, y: 165, label: "Gamètes anormaux (n+1 et n-1)", desc: "Après fécondation avec un gamète normal (n), formation d'un zygote trisomique (2n+1) ou monosomique (2n-1)." }
+            ]
+          },
+          quiz: [
+            { q: "Comment se forme une famille multigénique comme celle des opsines ?", options: ["Par fécondation entre deux espèces", "Par crossing-over inégal (duplication) puis mutations indépendantes", "Par perte d'un chromosome sexuel", "Par transfert horizontal bactérien"], answer: 1, exp: "Le crossing-over inégal duplique un gène ancestral ; les copies accumulent ensuite des mutations différentes." },
+            { q: "Quelle est l'origine d'une trisomie 21 ?", options: ["Une mutation ponctuelle dans un entérocyte", "Une non-disjonction de chromosomes lors de la méiose", "Un crossing-over normal en prophase I", "Une infection virale pendant la grossesse"], answer: 1, exp: "La non-disjonction produit un gamète possédant deux chromosomes 21 ; la fécondation donne un zygote à trois chromosomes 21." },
+            { q: "Le syndrome de Turner correspond à :", options: ["Une trisomie sur le chromosome 21", "Une monosomie sur le chromosome sexuel X (X seul)", "Une mutation du gène CFTR", "Une polyploïdie humaine"], answer: 1, exp: "Le syndrome de Turner est la monosomie viable la plus courante chez l'humain (caryotype à 45 chromosomes, un seul X)." },
+            { q: "Combien d'allèles du gène CFTR impliqués dans la mucoviscidose ont été recensés grâce à la bioinformatique ?", options: ["Seulement 2 allèles", "Environ 15 allèles", "Plus de 412 allèles", "Aucun, c'est une maladie chromosomique"], answer: 2, exp: "Les bases de données génétiques mondiales ont permis d'identifier plus de 412 allèles du gène CFTR." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t2",
+      num: "Thème 2",
+      title: "Diversification des génomes et évolution",
+      color: "teal",
+      planBac: {
+        notions: "Transferts horizontaux de gènes (transformation, conjugaison, virus), endosymbiose (mitochondries, chloroplastes), équilibre théorique de Hardy-Weinberg, forces évolutives (mutations, sélection naturelle/sexuelle, dérive génétique, migrations), spéciation, symbioses non héréditaires, phénotype étendu, transmission culturelle.",
+        schemas: "Schéma d'arbre phylogénétique avec transfert horizontal de gène. Schéma de l'endosymbiose (double membrane des organites). Explication des conditions et déséquilibres de Hardy-Weinberg.",
+        exemples: "Expérience de Griffith (1928/1944), plasmides et résistance aux antibiotiques, gène de la syncytine, Rhizobium et nodosités des Fabacées, maladie sanguine chez les Afrikaners, chant des pouillots d'Asie, lichen (pariétine), microbiote, guêpe et coccinelle, barrage du castor, mésanges et bouteilles de lait en Angleterre."
+      },
+      chapters: [
+        {
+          id: "t2-c1",
+          num: "Chapitre 1",
+          title: "La complexification des génomes",
+          summary: [
+            "En dehors de la reproduction sexuée, les génomes se diversifient par [[thg|transferts horizontaux de gènes (THG)]] entre organismes non apparentés. Chez les bactéries, ils s'effectuent par transformation (absorption d'ADN libre) ou par conjugaison (échange de plasmides circulaires), favorisant la propagation rapide de résistances aux antibiotiques.",
+            "Les virus servent également de vecteurs de gènes en intégrant leur matériel génétique dans celui de l'hôte (environ 10% du génome humain est d'origine virale).",
+            "L'[[endosymbiose|endosymbiose]] est une association intracellulaire à bénéfice réciproque. Au cours de l'évolution, l'endocytose d'une bactérie aérobie par une cellule eucaryote ancestrale a donné les mitochondries, et celle d'une cyanobactérie photosynthétique a donné les chloroplastes."
+          ],
+          arguments: [
+            "Expériences de Griffith (1928) et Avery (1944) : transfert d'ADN d'une souche bactérienne virulente tuée vers une souche inoffensive vivante.",
+            "Gène de la syncytine (indispensable à la formation du placenta chez les mammifères) issu d'une ancienne intégration rétrovirale.",
+            "Symbiose entre les Fabacées et les bactéries Rhizobium dans les nodosités racinaires (fixation d'azote contre sucres et protection).",
+            "Preuves de l'origine endosymbiotique des mitochondries et chloroplastes : double membrane (interne bactérienne, externe de phagocytose), taille bactérienne, ADN circulaire propre, division et synthèse protéique autonomes."
+          ],
+          schema: {
+            type: "t2-c1",
+            title: "Transferts horizontaux de gènes et endosymbiose",
+            items: [
+              { num: 1, x: 75, y: 55, label: "Conjugaison bactérienne (Plasmide)", desc: "Transfert direct d'un petit ADN circulaire (plasmide) d'une bactérie à une autre, pouvant conférer une résistance aux antibiotiques." },
+              { num: 2, x: 265, y: 55, label: "Vecteur viral (ex. Syncytine)", desc: "Un virus intègre des gènes dans le génome d'une cellule eucaryote hôte, apportant parfois une fonction nouvelle." },
+              { num: 3, x: 95, y: 165, label: "Endocytose d'une bactérie aérobie", desc: "La bactérie absorbée n'est pas digérée : elle devient la mitochondrie (double membrane + ADN circulaire propre)." },
+              { num: 4, x: 255, y: 165, label: "Endocytose d'une cyanobactérie", desc: "Dans la lignée verte, une seconde endosymbiose intègre une cyanobactérie photosynthétique à l'origine du chloroplaste." }
+            ]
+          },
+          quiz: [
+            { q: "Quelle est la part approximative d'ADN d'origine virale dans le génome humain ?", options: ["0,1%", "1%", "10%", "50%"], answer: 2, exp: "Environ 10% du génome humain provient d'anciennes intégrations virales (comme le gène de la syncytine)." },
+            { q: "Quel argument prouve l'origine endosymbiotique des mitochondries et chloroplastes ?", options: ["Ils possèdent un noyau cellulaire", "Ils ont une double membrane et un ADN circulaire de type bactérien", "Ils sont produits par l'appareil de Golgi", "Ils ne se divisent jamais"], answer: 1, exp: "La double membrane, la taille bactérienne, l'ADN circulaire et l'expression génique autonome attestent de leur origine procaryote." },
+            { q: "Dans les nodosités des Fabacées, quel est le rôle des bactéries Rhizobium ?", options: ["Elles réalisent la photosynthèse", "Elles fixent l'azote atmosphérique pour la plante", "Elles détruisent les racines", "Elles produisent des antibiotiques"], answer: 1, exp: "Rhizobium fixe l'azote indispensable à la plante et reçoit en échange des sucres et un abri." },
+            { q: "Le transfert d'un plasmide entre deux bactéries vivantes s'appelle :", options: ["La conjugaison", "La mitose", "La fécondation", "La transcription"], answer: 0, exp: "La conjugaison permet l'échange direct de plasmides entre bactéries vivantes, même d'espèces différentes." }
+          ]
+        },
+        {
+          id: "t2-c2",
+          num: "Chapitre 2",
+          title: "L'évolution des génomes dans les populations",
+          summary: [
+            "Le modèle théorique de [[hw|Hardy-Weinberg]] décrit une population idéale en équilibre génétique (effectif infini, population fermée, panmixie, absence de mutation, de sélection et de dérive) où les fréquences alléliques restent constantes.",
+            "Dans les populations réelles, 4 forces évolutives perturbent cet équilibre : les mutations (création d'allèles), la sélection naturelle et sexuelle (tri des allèles selon le succès reproducteur), la [[derive|dérive génétique]] (fluctuation aléatoire amplifiée dans les petits effectifs) et les migrations (flux de gènes).",
+            "Au-delà de la définition biologique classique, la définition génétique de l'espèce repose sur la proximité des patrimoines génétiques et l'existence de flux de gènes. Lorsqu'un isolement reproducteur (géographique ou comportemental) interrompt ces flux, les populations divergent jusqu'à former deux espèces distinctes (spéciation)."
+          ],
+          arguments: [
+            "Souris dont le pelage correspond à la couleur du sol : moins repérées par les prédateurs, elles survivent et se reproduisent davantage (avantage sélectif).",
+            "Population des Afrikaners en Afrique du Sud : forte fréquence d'un allèle responsable d'une maladie sanguine due à l'effet fondateur et à la dérive génétique dans un petit effectif initial.",
+            "Isolement comportemental chez les pouillots d'Asie : variations du chant empêchant la reconnaissance entre populations voisines et conduisant à une spéciation."
+          ],
+          schema: {
+            type: "t2-c2",
+            title: "Équilibre de Hardy-Weinberg et forces évolutives",
+            items: [
+              { num: 1, x: 180, y: 45, label: "Population théorique Hardy-Weinberg", desc: "Effectif infini + panmixie + aucune force évolutive → fréquences des allèles p et q strictement stables (p² + 2pq + q² = 1)." },
+              { num: 2, x: 75, y: 120, label: "Sélection naturelle & sexuelle", desc: "Les allèles conférant un avantage reproductif augmentent en fréquence ; les allèles défavorables régressent." },
+              { num: 3, x: 285, y: 120, label: "Dérive génétique (Hasard)", desc: "Variation aléatoire des fréquences alléliques pouvant fixer ou éliminer un allèle, très forte dans les petites populations." },
+              { num: 4, x: 180, y: 185, label: "Isolement reproducteur → Spéciation", desc: "L'arrêt des flux de gènes (barrière géographique ou comportementale) fait diverger les génomes jusqu'à la création d'espèces." }
+            ]
+          },
+          quiz: [
+            { q: "Laquelle de ces conditions n'appartient PAS au modèle de Hardy-Weinberg ?", options: ["Effectif infini", "Panmixie (accouplement aléatoire)", "Forte sélection naturelle", "Absence de migration"], answer: 2, exp: "Le modèle de Hardy-Weinberg suppose l'absence totale de sélection naturelle, de mutation, de migration et de dérive." },
+            { q: "Dans quel cas la dérive génétique a-t-elle l'effet le plus marqué ?", options: ["Dans une population d'effectif très grand", "Dans une population de très petit effectif", "Uniquement chez les plantes", "Lorsque la sélection naturelle est maximale"], answer: 1, exp: "Plus l'effectif de la population est réduit, plus les fluctuations aléatoires d'échantillonnage modifient rapidement les fréquences alléliques." },
+            { q: "Qu'est-ce qui caractérise une spéciation ?", options: ["L'apparition d'un clone cellulaire", "La rupture durable des flux de gènes entre deux populations", "Une simple migration saisonnière", "La panmixie parfaite"], answer: 1, exp: "L'isolement reproducteur interrompt les flux de gènes ; chaque population accumule des différences génétiques jusqu'à devenir une espèce distincte." },
+            { q: "L'exemple du chant des pouillots d'Asie illustre :", options: ["Un transfert horizontal de gènes", "Un isolement reproducteur comportemental", "Une endosymbiose", "Une anomalie chromosomique"], answer: 1, exp: "Les différences de chant empêchent l'accouplement entre populations voisines, créant un isolement comportemental." }
+          ]
+        },
+        {
+          id: "t2-c3",
+          num: "Chapitre 3",
+          title: "Des mécanismes de diversification non génétique",
+          summary: [
+            "Des organismes vivants peuvent acquérir de nouveaux phénotypes sans modification de leur ADN. Dans les symbioses non héréditaires, deux espèces s'associent à bénéfice réciproque tout en conservant des génomes séparés.",
+            "Le parasitisme modifie également le phénotype de l'hôte, tout comme le [[phenotype_etendu|phénotype étendu]] (Richard Dawkins), où les gènes s'expriment à travers des constructions ou des comportements dans l'environnement.",
+            "Enfin, chez les animaux sociaux, des comportements acquis se transmettent par apprentissage : horizontalement entre individus d'une même génération par imitation, ou verticalement des parents aux jeunes, fondant de véritables cultures animales."
+          ],
+          arguments: [
+            "Lichen (algue + champignon) : production de pariétine (pigment anti-UV) propre à l'association, permettant de coloniser des milieux extrêmes.",
+            "Microbiote intestinal humain : acquis lors de l'accouchement et de l'allaitement, diversifié par l'alimentation (rôle digestif et immunitaire).",
+            "Guêpe parasite injectant un virus à ARN qui manipule le comportement d'une coccinelle maculée pour lui faire couver ses œufs.",
+            "Barrage du castor ou termitière : constructions innées contrôlées par les gènes illustrant le phénotype étendu de Dawkins.",
+            "Ouverture des bouteilles de lait par les mésanges en Angleterre (transmission horizontale sociale) contre échec de diffusion chez le rouge-gorge solitaire ; outils des chimpanzés (transmission verticale culturelle)."
+          ],
+          schema: {
+            type: "t2-c3",
+            title: "Diversification phénotypique sans modification de l'ADN",
+            items: [
+              { num: 1, x: 85, y: 60, label: "Symbiose non héréditaire (Lichen)", desc: "Algue (glucose) + Champignon (eau/minéraux) = phénotype nouveau (pariétine anti-UV) sans fusion des génomes." },
+              { num: 2, x: 265, y: 60, label: "Microbiote acquis", desc: "Colonisation bactérienne à la naissance et par l'alimentation, modulant digestion et immunité." },
+              { num: 3, x: 85, y: 165, label: "Phénotype étendu (Dawkins)", desc: "Expression des gènes hors du corps : constructions innées (barrage du castor) ou manipulation parasitaire (coccinelle)." },
+              { num: 4, x: 265, y: 165, label: "Transmission comportementale", desc: "Horizontale par imitation (mésanges et bouteilles de lait) ou verticale parent-enfant (culture et outils des chimpanzés)." }
+            ]
+          },
+          quiz: [
+            { q: "Pourquoi dit-on que le lichen présente une innovation évolutive non génétique ?", options: ["Il fusionne les noyaux de l'algue et du champignon", "L'association produit de la pariétine anti-UV qu'aucun partenaire ne produit seul", "Il se transmet par les gamètes", "C'est une mutation virale"], answer: 1, exp: "Les deux organismes gardent des génomes distincts, mais leur symbiose fait émerger un phénotype et un métabolisme inédits." },
+            { q: "Pourquoi l'ouverture des bouteilles de lait s'est-elle répandue chez les mésanges mais pas chez le rouge-gorge ?", options: ["Le rouge-gorge n'a pas le gène du lait", "La mésange vit en groupe (imitation horizontale) alors que le rouge-gorge est solitaire", "Les mésanges sont plus grosses", "C'est une endosymbiose"], answer: 1, exp: "La transmission horizontale d'un comportement acquis exige des interactions sociales et de l'imitation." },
+            { q: "Lequel de ces exemples illustre le « phénotype étendu » défini par Richard Dawkins ?", options: ["La couleur des yeux", "Le barrage construit par un castor", "La trisomie 21", "La conjugaison bactérienne"], answer: 1, exp: "Le barrage du castor est une modification de l'environnement gouvernée par les gènes de l'animal qui augmente sa survie." },
+            { q: "Comment le microbiote intestinal humain est-il principalement acquis ?", options: ["Par l'ADN des spermatozoïdes", "Lors de l'accouchement, de l'allaitement et par l'alimentation", "Uniquement par les vaccins", "Par crossing-over"], answer: 1, exp: "Le microbiote n'est pas inscrit dans nos chromosomes : il est acquis dès la naissance au contact de la mère et de l'environnement." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t3",
+      num: "Thème 3",
+      title: "Le passé géologique de la Terre",
+      color: "amber",
+      planBac: {
+        notions: "Principes de chronologie relative (superposition, recoupement, inclusion, continuité, identité paléontologique), construction de l'échelle stratigraphique, datation absolue (équation générale, demi-vie, géochronomètres Rb/Sr droite isochrone et K/Ar), ophiolites, métamorphisme HP-BT (schistes verts, schistes bleus, éclogites), marges passives, cycle de Wilson.",
+        schemas: "Savoir faire un schéma simple pour chaque principe de chronologie relative. Savoir représenter et expliquer une courbe de désintégration radioactive et utiliser une droite isochrone Rb/Sr. Schéma des indices d'un ancien océan et du cycle de Wilson.",
+        exemples: "Enclave de péridotite dans le basalte, Toarcien défini par les ammonites, volcans d'Auvergne (datation relative/absolue), Alpes (ophiolites du Chenaillet, métagabbros à actinote/chlorite, glaucophane, grenat), Massif central et Armoricain (orogenèse hercynienne)."
+      },
+      chapters: [
+        {
+          id: "t3-c1",
+          num: "Chapitre 1",
+          title: "La datation des événements",
+          summary: [
+            "La [[chronologie_rel|chronologie relative]] ordonne les structures géologiques grâce à 5 principes : superposition, recoupement, inclusion, continuité et identité paléontologique (fossiles stratigraphiques à vie brève et large répartition). Couplée aux coupures paléontologiques, elle fonde l'échelle stratigraphique internationale (ères, périodes, étages et stratotypes repérés par un clou d'or).",
+            "La datation absolue mesure la décroissance radioactive irréversible d'un isotope père P en isotope fils F selon la loi N(t) = N₀·e^(-λt), caractérisée par la demi-vie T₁/₂ = ln(2)/λ, à partir de la fermeture du système (cristallisation du magma ou mort de l'organisme).",
+            "Trois méthodes principales sont utilisées : Potassium/Argon (⁴⁰K → ⁴⁰Ar, F₀ = 0 dans la lave), Rubidium/Strontium (⁸⁷Rb → ⁸⁷Sr avec [[isochrone|droite isochrone]] t = ln(a+1)/λ) et Uranium/Plomb (droite concordia sur zircons)."
+          ],
+          arguments: [
+            "Principe d'inclusion : une enclave de péridotite incluse dans une coulée de basalte est plus ancienne que le basalte.",
+            "Stratotype du Toarcien (Jurassique) défini par des associations caractéristiques d'ammonites.",
+            "Choix du chronomètre : ¹⁴C (T₁/₂ = 5 730 ans) pour les restes organiques < 40 000 ans ; ⁴⁰K/⁴⁰Ar (T₁/₂ = 1,31 Ga) pour les roches volcaniques comme les volcans d'Auvergne ; ²³⁸U/²⁰⁶Pb (T₁/₂ = 4,53 Ga) sur zircons pour les roches très anciennes.",
+            "Complémentarité : la chronologie relative cible le bon géochronomètre et la datation absolue calibre numériquement l'échelle stratigraphique."
+          ],
+          schema: {
+            type: "t3-c1",
+            title: "Chronologie relative et droite isochrone (Rb/Sr)",
+            items: [
+              { num: 1, x: 75, y: 70, label: "Superposition & Recoupement", desc: "La strate B recouvre A (B plus récente que A). La faille F recoupe A et B (F est postérieure à A et B)." },
+              { num: 2, x: 75, y: 155, label: "Discordance angulaire", desc: "Strates plissées et érodées recouvertes en discordance par des couches horizontales plus récentes." },
+              { num: 3, x: 255, y: 75, label: "Droite isochrone (t > 0)", desc: "Les minéraux d'une même roche s'alignent sur une droite de pente a = e^(λt) - 1 : plus la pente est forte, plus la roche est âgée." },
+              { num: 4, x: 255, y: 165, label: "Droite horizontale à t = 0", desc: "À la fermeture du système (cristallisation), tous les minéraux ont le même rapport initial (⁸⁷Sr/⁸⁶Sr)₀." }
+            ]
+          },
+          quiz: [
+            { q: "Une faille recoupe trois couches sédimentaires A, B et C, mais s'arrête sous la couche D. Que peut-on en déduire ?", options: ["La faille est plus ancienne que A", "La faille est postérieure à C et antérieure à D", "La couche D est la plus ancienne", "On ne peut rien déduire"], answer: 1, exp: "D'après les principes de recoupement et de superposition, la faille s'est formée après le dépôt de C et avant le dépôt de D." },
+            { q: "Pourquoi utilise-t-on la méthode graphique de la droite isochrone pour le couple Rb/Sr ?", options: ["Parce que le rubidium est un gaz", "Parce que les quantités initiales d'éléments père et fils sont inconnues", "Parce que la demi-vie est de 5 730 ans", "Parce qu'il n'y a pas de strontium dans les roches"], answer: 1, exp: "Comme (⁸⁷Sr/⁸⁶Sr)₀ est inconnu, on mesure plusieurs minéraux de la même roche et on déduit l'âge à partir de la pente a de la droite." },
+            { q: "Quel couple isotopique est adapté pour dater un os âgé de 15 000 ans ?", options: ["²³⁸U / ²⁰⁶Pb", "⁸⁷Rb / ⁸⁷Sr", "¹⁴C / ¹⁴N", "⁴⁰K / ⁴⁰Ar"], answer: 2, exp: "Le carbone 14 (demi-vie 5 730 ans) permet de dater des matières organiques de moins de 40 000 ans." },
+            { q: "Que signifie la « fermeture du système » en datation absolue ?", options: ["La fin de la radioactivité", "L'arrêt des échanges chimiques avec l'extérieur (ex. cristallisation d'un magma)", "L'érosion complète de la montagne", "La découverte d'un fossile"], answer: 1, exp: "C'est l'instant t = 0 où les isotopes père et fils restent piégés dans le minéral ou l'organisme." }
+          ]
+        },
+        {
+          id: "t3-c2",
+          num: "Chapitre 2",
+          title: "L'histoire mouvementée de la Terre",
+          summary: [
+            "Alors que la lithosphère océanique ne dépasse pas 200 Ma (recyclée par subduction), la lithosphère continentale conserve des roches jusqu'à 4,3 Ga. Les ceintures orogéniques (Alpes, Himalaya, chaîne hercynienne) présentent des indices de raccourcissement : plis, failles inverses et nappes de charriage.",
+            "Les [[ophiolite|ophiolites alpines]] (péridotite, gabbro, basalte en coussins, sédiments) attestent la fermeture d'un ancien océan. L'étude des métagabbros d'Ouest en Est dans les Alpes révèle un métamorphisme de subduction Haute Pression – Basse Température (HP-BT) croissant.",
+            "À l'inverse, les marges passives montrent des failles normales, des blocs basculés et des sédiments pré-, syn- (en éventail) et post-rift témoignant de la fragmentation continentale initiale. L'ensemble forme le [[wilson|cycle de Wilson]]."
+          ],
+          arguments: [
+            "Clés de reconnaissance des faciès métamorphiques : schistes verts (actinote + chlorite verdâtres entre pyroxène et plagioclase, hydratation) → schistes bleus (auréoles bleues de glaucophane en LPNA, enfouissement HP-BT) → éclogites (grenat rouge/marron, toujours noir en LPA, très haute pression).",
+            "Blocs basculés et sédiments syn-rift en éventail retrouvés en altitude dans les Alpes (ex. massif du Taillefer / Bourg-d'Oisans) : preuve de la marge passive de l'ancien océan alpin.",
+            "Enchaînement des 5 étapes du cycle de Wilson : 1. Rifting → 2. Océanisation → 3. Subduction → 4. Collision (orogenèse) → 5. Érosion."
+          ],
+          schema: {
+            type: "t3-c2",
+            title: "De l'océan alpin à la collision (Ophiolites & HP-BT)",
+            items: [
+              { num: 1, x: 65, y: 65, label: "Blocs basculés & sédiments syn-rift", desc: "Failles normales en marches d'escalier et sédiments en éventail hérités de l'ouverture de l'océan (marge passive)." },
+              { num: 2, x: 180, y: 50, label: "Complexe ophiolitique charrié", desc: "Ancienne lithosphère océanique (péridotite, gabbro, basalte en coussins) obductée dans la chaîne de montagnes." },
+              { num: 3, x: 280, y: 95, label: "Schistes bleus (Glaucophane)", desc: "Métamorphisme HP-BT de subduction : apparition de glaucophane bleu en LPNA autour des pyroxènes." },
+              { num: 4, x: 280, y: 170, label: "Éclogites (Grenat + Jadéite)", desc: "Subduction profonde (> 50 km) : apparition de grenats rouges massifs toujours noirs en lumière polarisée analysée (LPA)." }
+            ]
+          },
+          quiz: [
+            { q: "Quel minéral caractéristique marque le passage au faciès des schistes bleus ?", options: ["L'olivine", "Le glaucophane", "La calcite", "Le quartz"], answer: 1, exp: "Le glaucophane (bleu à l'œil nu et en LPNA) témoigne d'une augmentation de pression lors de la subduction." },
+            { q: "Dans quel ordre chronologique les sédiments d'un rift se déposent-ils ?", options: ["Post-rift → Syn-rift → Pré-rift", "Pré-rift → Syn-rift (en éventail) → Post-rift", "Syn-rift → Pré-rift → Post-rift", "Uniquement après la collision"], answer: 1, exp: "Les sédiments pré-rift sont parallèles aux couches, les syn-rift forment un éventail pendant le basculement des blocs, et les post-rift recouvrent le tout." },
+            { q: "Quelle est la séquence exacte des 5 étapes du cycle de Wilson ?", options: ["Subduction → Rifting → Collision → Érosion → Océanisation", "Rifting → Océanisation → Subduction → Collision → Érosion", "Collision → Érosion → Subduction → Rifting → Océanisation", "Océanisation → Rifting → Érosion → Collision → Subduction"], answer: 1, exp: "Un cycle de Wilson débute par la fracturation continentale (rifting), ouvre un océan, le referme par subduction puis collision, avant l'érosion des reliefs." },
+            { q: "Comment reconnaît-on un grenat au microscope polarisant en LPA ?", options: ["Il est bleu vif en LPNA", "Il forme de gros blocs toujours noirs (isotropes) en LPA", "Il est fibreux et vert", "Il disparaît à la lumière"], answer: 1, exp: "Le grenat appartient au système cubique : il reste toujours éteint (noir) en lumière polarisée analysée." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t4",
+      num: "Thème 4",
+      title: "L'organisation fonctionnelle des plantes à fleurs",
+      color: "green",
+      planBac: {
+        notions: "Rôle de l'appareil végétatif (feuille, racine, xylème, phloème), adaptations (saisons, manque d'eau, prédateurs), développement (mitose et élongation), méristèmes, contrôle hormonal (auxine), photosynthèse (phase claire photochimique, phase sombre cycle de Calvin), devenir de la matière organique (cellulose, lignine, stockage).",
+        schemas: "Schéma fonctionnel de l'appareil végétatif (surfaces d'échange + sèves). Coupe de feuille et racine avec poils absorbants/mycorhize. Rôle de l'auxine dans le phototropisme. Schéma complet de la photosynthèse et coupe d'arbre (lignine/cellulose).",
+        exemples: "Feuille d'oyat (stomates en cryptes), houx et acacia (épines), séquoia (incendies), expérience de Sachs (croissance racine), chromatographie des pigments, EXAO, expérience de Hill, marquage du CO₂ (Calvin), expérience ail-lavande / lugol."
+      },
+      chapters: [
+        {
+          id: "t4-c1",
+          num: "Chapitre 1",
+          title: "Anatomie, croissance et développement des plantes",
+          summary: [
+            "Fixée entre le sol et l'atmosphère, la plante maximise ses surfaces d'échange : les feuilles captent la lumière (parenchyme palissadique) et le CO₂ grâce aux stomates situés surtout sur l'épiderme inférieur recouvert d'une cuticule imperméable ; les racines, prolongées par des poils absorbants et des mycorhizes (symbiose avec un champignon), puisent l'eau et les ions minéraux.",
+            "Deux réseaux conducteurs assurent la circulation : le [[seves|xylème]] (cellules mortes lignifiées) conduit la sève brute ascendante grâce à l'aspiration foliaire ; le phloème (tubes criblés vivants) distribue la sève élaborée.",
+            "La croissance repose sur les méristèmes apicaux (mitoses de cellules totipotentes) suivis d'une élongation cellulaire et d'une différenciation en phytomères, sous le contrôle d'hormones comme l'[[auxine|auxine]] (phototropisme et gravitropisme)."
+          ],
+          arguments: [
+            "Densité stomatique : environ 500 stomates/mm² sur l'épiderme inférieur contre moins de 10/mm² sur l'épiderme supérieur.",
+            "Mesure microscopique sur graine de soja : un poil absorbant multiplie par 10 la surface d'échange d'une cellule épidermique racinaire.",
+            "Adaptations : oyat (feuille enroulée, cuticule épaisse, stomates protégés dans des cryptes), séquoia (écorce fibreuse anti-incendie), acacia et houx (épines), ortie (poils urticants), plantes annuelles (graines) vs vivaces (bourgeons à écailles, bulbes).",
+            "Expérience de Sachs : des traits tracés régulièrement sur une jeune racine s'écartent uniquement dans la zone d'élongation située juste derrière le méristème apical."
+          ],
+          schema: {
+            type: "t4-c1",
+            title: "Surfaces d'échange, transport des sèves et croissance",
+            items: [
+              { num: 1, x: 90, y: 50, label: "Feuille & Stomates (CO₂ / Transpiration)", desc: "Entrée du CO₂ vers le parenchyme palissadique et transpiration contrôlée par l'ouverture des stomates (500/mm² dessous)." },
+              { num: 2, x: 265, y: 50, label: "Méristème caulinaire & Auxine", desc: "Production d'auxine qui stimule l'élongation cellulaire et oriente la tige vers la lumière (phototropisme)." },
+              { num: 3, x: 180, y: 115, label: "Xylème (Sève brute) & Phloème (Sève élaborée)", desc: "Xylème lignifié : sève brute ascendante. Phloème cellulosique : sève élaborée riche en sucres vers tous les organes." },
+              { num: 4, x: 180, y: 185, label: "Poils absorbants & Mycorhizes", desc: "Absorption d'eau et d'ions minéraux démultipliée (×10) par les poils absorbants et le mycélium symbiotique." }
+            ]
+          },
+          quiz: [
+            { q: "Quelle est la particularité des vaisseaux du xylème ?", options: ["Ce sont des cellules vivantes riches en chlorophylle", "Ce sont des cellules mortes à paroi renforcée par de la lignine", "Ils transportent uniquement du glucose", "Ils se trouvent uniquement dans les fleurs"], answer: 1, exp: "Les vaisseaux du xylème sont constitués de cellules mortes alignées et rigidifiées par la lignine pour conduire la sève brute." },
+            { q: "Comment l'oyat limite-t-il ses pertes d'eau en milieu sec ?", options: ["Il ouvre ses stomates uniquement la nuit", "Ses feuilles s'enroulent et ses stomates sont abrités dans des cryptes pileuses", "Il n'a pas de cuticule", "Il vit sans racines"], answer: 1, exp: "L'enroulement de la feuille et les cryptes maintiennent une atmosphère humide autour des stomates, réduisant la transpiration." },
+            { q: "Que démontre l'expérience de Sachs (traits au feutre sur une racine) ?", options: ["Que la racine pousse par sa base", "Que la croissance en longueur résulte d'une élongation cellulaire derrière le méristème", "Que l'auxine bloque la croissance", "Que les poils absorbants font de la photosynthèse"], answer: 1, exp: "L'écartement des repères juste en arrière de l'apex prouve l'existence d'une zone d'élongation cellulaire intense." },
+            { q: "Par quel facteur un poil absorbant multiplie-t-il la surface d'échange d'une cellule racinaire ?", options: ["Par 2", "Par 10", "Par 100", "Il la diminue"], answer: 1, exp: "L'observation microscopique des racines de soja montre que le poil absorbant multiplie la surface d'échange par environ 10." }
+          ]
+        },
+        {
+          id: "t4-c2",
+          num: "Chapitre 2",
+          title: "Production et utilisation de la matière organique",
+          summary: [
+            "Autotrophes au carbone, les plantes convertissent le CO₂ et l'eau en glucose grâce à la lumière : 6 CO₂ + 6 H₂O → C₆H₁₂O₆ + 6 O₂. La [[photosynthese|photosynthèse]] se déroule dans les chloroplastes en deux étapes couplées.",
+            "1. Phase photochimique (membrane des thylakoïdes) : les pigments (80% chlorophylles a et b, 20% caroténoïdes) captent les photons. La chlorophylle a excitée cède un électron ; la photolyse de l'eau (2 H₂O + 2 R → 2 RH₂ + O₂) régénère la chlorophylle et crée un gradient de protons H⁺ permettant à l'ATP-synthase de produire de l'ATP.",
+            "2. Phase chimique ou cycle de Calvin (stroma) : l'enzyme RubisCO fixe le CO₂ sur le RuBP (en C5) pour former 2 APG (en C3), réduits en trioses phosphates grâce à l'ATP et au RH₂ (18 ATP et 12 RH₂ par glucose). Les produits sont exportés par le phloème, utilisés pour bâtir les parois (cellulose, lignine) ou stockés (amidon, saccharose)."
+          ],
+          arguments: [
+            "Chromatographie sur papier des pigments foliaires séparant chlorophylles a et b (vertes), xanthophylle (jaune) et carotène (orange).",
+            "Expérience de Hill : des chloroplastes isolés éclairés en présence d'un accepteur artificiel d'électrons (réactif de Hill) dégagent du O₂ sans CO₂, prouvant le couplage lumière / oxydation de l'eau.",
+            "Mesures EXAO montrant la consommation de CO₂ et la production d'O₂ uniquement à la lumière.",
+            "Test au lugol (coloration bleu-violet) sur feuille exposée/cachée (expérience ail-lavande) ou tubercule de pomme de terre mettant en évidence le stockage d'amidon.",
+            "Communication et défense chimique : tanins amers dans les noyaux, nectar sucré attractif, émission d'éthylène gazeux par les acacias broutés."
+          ],
+          schema: {
+            type: "t4-c2",
+            title: "Les deux phases de la photosynthèse dans le chloroplaste",
+            items: [
+              { num: 1, x: 80, y: 65, label: "Thylakoïde — Photolyse de l'eau", desc: "L'énergie lumineuse excite la chlorophylle a : oxydation de H₂O en O₂ et réduction des transporteurs R en RH₂." },
+              { num: 2, x: 80, y: 155, label: "ATP-synthase (Gradient H⁺)", desc: "Le flux de protons H⁺ à travers la membrane du thylakoïde permet la synthèse d'ATP à partir d'ADP + Pi." },
+              { num: 3, x: 255, y: 65, label: "Stroma — Cycle de Calvin (RubisCO)", desc: "Fixation du CO₂ sur le RuBP par la RubisCO, suivie de la réduction en trioses phosphates grâce à ATP et RH₂." },
+              { num: 4, x: 255, y: 155, label: "Synthèse de glucose & Amidon", desc: "Bilan pour 1 glucose : 6 CO₂ + 18 ATP + 12 RH₂. Exportation par le phloème ou stockage en amidon (lugol)." }
+            ]
+          },
+          quiz: [
+            { q: "Où se déroule précisément la phase photochimique (phase claire) de la photosynthèse ?", options: ["Dans le stroma du chloroplaste", "Dans la membrane des thylakoïdes", "Dans la paroi cellulosique", "Dans les mitochondries"], answer: 1, exp: "Les photosystèmes, les transporteurs d'électrons et l'ATP-synthase sont enchâssés dans la membrane des thylakoïdes." },
+            { q: "Quelle enzyme catalyse la fixation du CO₂ sur le RuBP lors du cycle de Calvin ?", options: ["L'amylase", "La RubisCO", "La dystrophine", "L'ATP-synthase"], answer: 1, exp: "La RubisCO fixe le carbone minéral (CO₂) sur l'accepteur organique RuBP dans le stroma." },
+            { q: "Combien de molécules d'ATP et de RH₂ sont consommées pour synthétiser une molécule de glucose ?", options: ["2 ATP et 2 RH₂", "6 ATP et 6 RH₂", "18 ATP et 12 RH₂", "36 ATP et 10 RH₂"], answer: 2, exp: "Il faut 6 tours de cycle de Calvin (3 ATP et 2 RH₂ par CO₂ fixé), soit 18 ATP et 12 RH₂." },
+            { q: "Quel réactif permet de mettre en évidence les grains d'amidon dans les chloroplastes ou les tubercules ?", options: ["Le réactif de Hill", "L'eau iodée (lugol)", "La liqueur de Fehling à froid", "Le bleu de méthylène"], answer: 1, exp: "Le lugol colore spécifiquement l'amidon en bleu-violet foncé." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t5",
+      num: "Thème 5",
+      title: "La reproduction des plantes, entre vie fixée et mobilité",
+      color: "pink",
+      planBac: {
+        notions: "Reproduction asexuée (clonale), la fleur (organe de la reproduction sexuée), mécanismes d'auto-incompatibilité, transport du pollen et coévolution, formation et dispersion des graines, conditions de germination.",
+        schemas: "Exemple de reproduction asexuée (stolon du fraisier). Structure d'une fleur + diagramme floral + germination du tube pollinique. Schéma de la germination d'une graine (maïs / enzyme amylase).",
+        exemples: "Stolon du fraisier, tubercule de pomme de terre, bulbilles de kalanchoé, pollinisation zoogame (abeille) et anémogame (chatons de peuplier, pissenlit), dispersion des graines (cerise par animaux, pissenlit par vent, noix de coco par eau, bardane sur pelage)."
+      },
+      chapters: [
+        {
+          id: "t5-c1",
+          num: "Chapitre 1",
+          title: "Des structures pour former de nouveaux individus",
+          summary: [
+            "Grâce à la totipotence de leurs cellules et à leur croissance indéfinie, les plantes pratiquent la reproduction asexuée (végétative) : multiplication rapide et conforme produisant des clones (avantageuse pour coloniser un milieu stable, mais vulnérable aux pathogènes).",
+            "La reproduction sexuée repose sur la fleur, organisée en quatre verticilles concentriques (sépales, pétales, étamines produisant le pollen, pistil formé de carpelles renfermant les ovules).",
+            "Après dépôt sur le stigmate, le grain de pollen émet un tube pollinique conduisant le gamète mâle jusqu'à l'ovule. Des mécanismes d'auto-incompatibilité génétique ou de décalage de maturité limitent l'autofécondation et favorisent le brassage génétique."
+          ],
+          arguments: [
+            "Exemples naturels et agricoles de reproduction végétative : stolons du fraisier, tubercules de pomme de terre, bulbilles de kalanchoé, bouturage et marcottage.",
+            "Dissection florale et diagramme floral montrant la symétrie et l'insertion des pièces florales contrôlées par des gènes homéotiques floraux.",
+            "Observation microscopique de la germination d'un tube pollinique sur stigmate ou milieu sucré."
+          ],
+          schema: {
+            type: "t5-c1",
+            title: "Organisation de la fleur et double contrôle de la reproduction",
+            items: [
+              { num: 1, x: 75, y: 65, label: "Sépales & Pétales", desc: "Pièces stériles : protection du bouton floral (sépales) et attraction visuelle/olfactive des pollinisateurs (pétales)." },
+              { num: 2, x: 265, y: 65, label: "Étamines (Anthère + Filet)", desc: "Pièces reproductrices mâles : production des grains de pollen par méiose dans les anthères." },
+              { num: 3, x: 170, y: 115, label: "Pistil (Stigmate, Style, Ovaire)", desc: "Pièce femelle : réception du pollen sur le stigmate, croissance du tube pollinique et fécondation dans l'ovaire." },
+              { num: 4, x: 170, y: 185, label: "Stolon (Reproduction asexuée)", desc: "Tige aérienne rampante formant un nouvel individu génétiquement identique (clone) sans fécondation." }
+            ]
+          },
+          quiz: [
+            { q: "Sur quelle propriété cellulaire repose la reproduction asexuée des plantes ?", options: ["La polyploïdie obligée", "La totipotence des cellules végétales", "L'absence de paroi", "La photosynthèse nocturne"], answer: 1, exp: "Les cellules végétales peuvent se dédifférencier et régénérer un organisme entier." },
+            { q: "Quel est l'inconvénient majeur de la reproduction asexuée en milieu naturel ?", options: ["Elle consomme trop d'énergie", "Elle produit des clones tous sensibles aux mêmes pathogènes ou changements du milieu", "Elle nécessite deux parents", "Elle empêche la croissance"], answer: 1, exp: "L'uniformité génétique des clones rend la population vulnérable en cas de maladie ou de variation environnementale." },
+            { q: "Quel mécanisme favorise la fécondation croisée chez les plantes hermaphrodites ?", options: ["La fermeture permanente des pétales", "L'auto-incompatibilité génétique et le décalage de maturité mâle/femelle", "La multiplication par stolons", "L'absence d'étamines"], answer: 1, exp: "Le rejet du pollen génétiquement identique (auto-incompatibilité) impose une pollinisation croisée qui entretient le brassage génétique." },
+            { q: "Quel élément conduit le gamète mâle depuis le stigmate jusqu'à l'ovule ?", options: ["Le xylème", "Le tube pollinique", "Le stolon", "Le sépale"], answer: 1, exp: "Le grain de pollen germe sur le stigmate et allonge un tube pollinique à travers le style jusqu'à l'ovaire." }
+          ]
+        },
+        {
+          id: "t5-c2",
+          num: "Chapitre 2",
+          title: "De nouveaux individus pour de nouveaux territoires",
+          summary: [
+            "Pour compenser leur vie fixée, les plantes mobilisent des vecteurs externes pour le transport du pollen : le vent (anémogamie) ou les animaux (zoogamie), fruit d'une étroite [[coevolution|coévolution]] entre fleurs et pollinisateurs.",
+            "Après fécondation, l'ovaire se transforme en fruit et les ovules en graines déshydratées. La structure du fruit est adaptée à son agent de dispersion (vent, eau, pelage ou tube digestif des animaux dans le cadre d'un mutualisme).",
+            "En conditions favorables (eau, température, parfois levée de dormance par le froid), l'embryon émet un signal hormonal déclenchant la synthèse d'amylase : l'amidon de l'albumen est hydrolysé en glucose pour nourrir la plantule lors de la germination."
+          ],
+          arguments: [
+            "Pollinisation anémogame (chatons de peuplier, pollen léger ou à ballonnets) vs zoogame (abeille attirée par le nectar et les pigments anthocyanes).",
+            "Adaptations des fruits à la dispersion : cerise (fruit charnu sucré mangé par les oiseaux, mutualisme), pissenlit (aigrette légère portée par le vent), noix de coco (flottabilité sur l'eau), bardane (crochets s'accrochant au pelage).",
+            "Cascade de la germination : réhydratation → signal hormonal de l'embryon → synthèse d'amylase → digestion de l'amidon de l'albumen en glucose → croissance de la radicule et de la tigelle."
+          ],
+          schema: {
+            type: "t5-c2",
+            title: "Pollinisation, dispersion et germination de la graine",
+            items: [
+              { num: 1, x: 75, y: 60, label: "Coévolution & Pollinisation", desc: "Insectes attirés par le nectar et les anthocyanes transportant le pollen d'une fleur à une autre (zoogamie)." },
+              { num: 2, x: 265, y: 60, label: "Fruit & Dispersion (Mutualisme)", desc: "L'ovaire devient un fruit (charnu ou sec) assurant la dissémination des graines loin de la plante mère." },
+              { num: 3, x: 95, y: 165, label: "Signal embryon → Amylase", desc: "Après réhydratation, l'embryon déclenche la production d'amylase qui hydrolyse les réserves d'amidon en glucose." },
+              { num: 4, x: 255, y: 165, label: "Développement de la plantule", desc: "Le glucose alimente la croissance de la racine puis de la tige feuillée jusqu'à l'autonomie photosynthétique." }
+            ]
+          },
+          quiz: [
+            { q: "Comment qualifie-t-on la relation entre un merisier produisant des cerises sucrées et l'oiseau qui disperse ses noyaux ?", options: ["Un parasitisme", "Un mutualisme", "Une compétition", "Une endosymbiose"], answer: 1, exp: "Les deux espèces tirent un bénéfice réciproque : nourriture pour l'oiseau et dissémination des graines pour l'arbre." },
+            { q: "Quelle enzyme permet de mobiliser les réserves d'amidon d'une graine lors de la germination ?", options: ["La RubisCO", "L'amylase", "L'insuline", "La myosine"], answer: 1, exp: "Sous l'impulsion d'un signal de l'embryon hydraté, l'amylase digère l'amidon de l'albumen en glucose utilisable." },
+            { q: "Pourquoi place-t-on certaines graines quelques jours au réfrigérateur avant de les semer ?", options: ["Pour tuer les bactéries", "Pour reproduire l'hiver et lever la dormance de la graine", "Pour augmenter leur teneur en chlorophylle", "Pour éviter la photosynthèse"], answer: 1, exp: "De nombreuses graines nécessitent un stimulus externe (coup de froid ou photopériode) pour sortir de vie ralentie." },
+            { q: "Le transport du pollen par le vent s'appelle :", options: ["La zoogamie", "L'anémogamie", "La germination", "L'autofécondation"], answer: 1, exp: "L'anémogamie désigne la pollinisation par le vent (ex. graminées, peuplier)." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t6",
+      num: "Thème 6",
+      title: "La domestication des plantes",
+      color: "lime",
+      planBac: {
+        notions: "Les débuts de la domestication (sélection empirique de caractères favorables), la généralisation de la domestication (croisements dirigés, hybrides F1, polyploïdisation, perte de diversité génétique).",
+        schemas: "Comparaison plante sauvage / plante domestiquée (syndrome de domestication et goulot d'étranglement génétique).",
+        exemples: "Riz gluant (sélection d'une mutation allélique modifiant la synthèse d'amidon) et carotte cultivée (racine charnue, perte d'amertume, couleur)."
+      },
+      chapters: [
+        {
+          id: "t6-c1",
+          num: "Chapitre 1",
+          title: "Les débuts et la généralisation de la domestication",
+          summary: [
+            "Depuis le Néolithique, l'humain sélectionne empiriquement des plantes présentant des caractères avantageux pour l'agriculture et l'alimentation : perte de la dispersion spontanée des graines (épis non cassants), augmentation de la taille des organes consommés, perte de toxicité ou d'amertume ([[domestication|syndrome de domestication]]).",
+            "Cette sélection repose sur le tri de mutations alléliques spontanées, mais entraîne une réduction de la diversité génétique des plantes cultivées par rapport à leurs ancêtres sauvages.",
+            "À l'époque moderne, la sélection s'est généralisée grâce aux croisements dirigés (obtention d'hybrides F1 cumulant des allèles favorables et présentant une vigueur hybride), à la polyploïdisation et aux biotechnologies."
+          ],
+          arguments: [
+            "Exemple du riz gluant : sélection humaine d'un allèle muté bloquant la synthèse d'amylose au profit de l'amylopectine, donnant au grain sa texture collante.",
+            "Exemple de la carotte cultivée : sélection sur la taille de la racine pivotante, la teneur en sucres et en caroténoïdes (couleur orange) et la perte de composés amers.",
+            "Réduction de la biodiversité allélique chez les variétés domestiquées rendant nécessaire la conservation des espèces sauvages apparentées."
+          ],
+          schema: {
+            type: "t6-c1",
+            title: "De la plante sauvage à la plante domestiquée",
+            items: [
+              { num: 1, x: 75, y: 65, label: "Plante sauvage (Forte diversité)", desc: "Dispersion spontanée des graines, organes petits ou amers, grande richesse allélique dans la population." },
+              { num: 2, x: 265, y: 65, label: "Sélection empirique des mutants", desc: "L'agriculteur resème les individus portant des mutations favorables (ex. riz gluant, carotte charnue)." },
+              { num: 3, x: 95, y: 165, label: "Syndrome de domestication", desc: "Perte de la dispersion naturelle (épis non cassants), gigantisme des réserves et baisse des défenses chimiques." },
+              { num: 4, x: 255, y: 165, label: "Croisements & Hybrides F1", desc: "Croisement de lignées pures pour obtenir des hybrides F1 homogènes et vigoureux, au prix d'une baisse de diversité." }
+            ]
+          },
+          quiz: [
+            { q: "Qu'appelle-t-on le « syndrome de domestication » chez une plante cultivée ?", options: ["Une maladie virale des cultures", "L'ensemble des caractères sélectionnés par l'humain (taille, perte de dispersion, baisse d'amertume)", "Le retour à l'état sauvage", "La reproduction uniquement par bouturage"], answer: 1, exp: "Les plantes domestiquées partagent des traits communs (graines retenues sur l'épi, gros organes de réserve) sélectionnés par l'humain." },
+            { q: "Quelle est la conséquence génétique principale de la domestication sur les populations cultivées ?", options: ["Une augmentation massive du nombre d'allèles", "Une diminution de la diversité génétique par sélection", "L'apparition de chloroplastes", "La disparition de la méiose"], answer: 1, exp: "En ne conservant que quelques phénotypes d'intérêt, l'humain réduit fortement la diversité allélique par rapport aux ancêtres sauvages." },
+            { q: "Comment obtient-on des semences hybrides F1 en agriculture moderne ?", options: ["Par autofécondation d'une plante sauvage", "En croisant deux lignées pures sélectionnées pour leurs caractères complémentaires", "Par culture sans lumière", "Par traitement antibiotique"], answer: 1, exp: "Le croisement de deux lignées pures homozygotes produit une génération F1 hétérozygote homogène et très productive." },
+            { q: "L'exemple du riz gluant illustre :", options: ["Une endosymbiose bactérienne", "La sélection humaine d'une mutation allélique modifiant la nature de l'amidon", "Une pollinisation par les chauves-souris", "Un métamorphisme HP-BT"], answer: 1, exp: "Une mutation sur un gène de synthèse de l'amidon a été repérée et conservée par les agriculteurs asiatiques." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t7",
+      num: "Thème 7",
+      title: "Les climats de notre planète",
+      color: "sky",
+      planBac: {
+        notions: "Utilisation des pollens et spectres polliniques, principe du δ¹⁸O dans les glaces et les foraminifères, indice stomatique, origine orbitale des variations climatiques (Milankovitch) et rétroactions (albédo, solubilité CO₂), variations aux grandes échelles géologiques (Carbonifère, Crétacé, Cénozoïque), scénarios futurs (GIEC) et actions.",
+        schemas: "Bien lire les axes des graphiques proposés (parfois inversés !). Schéma des boucles de rétroaction positive (albédo, CO₂). Schéma incluant des indices climatiques de terrain (tillite, charbon, évaporite).",
+        exemples: "Glaciation du Carbonifère (charbon de Saint-Étienne, tillites, roches moutonnées, orogenèse hercynienne), réchauffement du Crétacé (évaporites, bauxites, volcanisme des dorsales), refroidissement Cénozoïque (orogenèse alpine, courant circumpolaire antarctique), renouée du Japon."
+      },
+      chapters: [
+        {
+          id: "t7-c1",
+          num: "Chapitre 1",
+          title: "L'étude des climats du passé",
+          summary: [
+            "Sur les 800 000 dernières années, plusieurs archives permettent de reconstituer les cycles glaciaire/interglaciaire : les diagrammes polliniques (paléobiomes), le [[d18o|thermometre isotopique δ¹⁸O]] (faible dans les glaces polaires en période froide ; élevé dans les foraminifères des sédiments marins), les bulles d'air piégées dès 80 m dans la glace et l'indice stomatique.",
+            "Ces cycles (~100 000, 43 000 et 23 000 ans) sont déclenchés par les [[milankovitch|paramètres orbitaux de Milankovitch]] et amplifiés par des rétroactions positives (albédo des glaces et solubilité océanique du CO₂).",
+            "À l'échelle des 540 derniers millions d'années, la tectonique des plaques contrôle le climat global via le bilan radiatif : glaciation du Carbonifère (piégeage du CO₂), période chaude du Crétacé (volcanisme des dorsales) et refroidissement du Cénozoïque."
+          ],
+          arguments: [
+            "Glaciation du Carbonifère (Paléozoïque) : tillites et roches moutonnées attestant des glaciers ; baisse du CO₂ due à l'altération de la chaîne hercynienne et au stockage massif de matière organique non décomposée (charbon de Saint-Étienne).",
+            "Climat chaud du Crétacé (Mésozoïque) : évaporites et bauxites ; fort volcanisme des dorsales (fragmentation continentale) libérant du CO₂, puis amorce de refroidissement par transgression marine et altération.",
+            "Refroidissement du Cénozoïque : altération liée à l'orogenèse alpine et ouverture du courant circumpolaire isolant l'Antarctique (calotte polaire et fort albédo).",
+            "Mesure EXAO en classe montrant que la solubilité du CO₂ dans l'eau augmente lorsque la température diminue (rétroaction climatique)."
+          ],
+          schema: {
+            type: "t7-c1",
+            title: "Archives paléoclimatiques et rétroactions climatiques",
+            items: [
+              { num: 1, x: 75, y: 60, label: "Carottes de glace (δ¹⁸O & bulles CO₂)", desc: "En période froide, δ¹⁸O de la glace diminue et les bulles d'air (piégées à 80 m) révèlent une faible teneur en CO₂." },
+              { num: 2, x: 265, y: 60, label: "Foraminifères marins (δ¹⁸O élevé)", desc: "L'isotope lourd ¹⁸O s'évapore peu et s'accumule dans l'océan froid : δ¹⁸O des tests calcaires augmente." },
+              { num: 3, x: 95, y: 165, label: "Cycles de Milankovitch", desc: "Excentricité (100 ka), obliquité (43 ka) et précession (23 ka) modulent l'ensoleillement reçu par la Terre." },
+              { num: 4, x: 255, y: 165, label: "Rétroaction positive de l'albédo", desc: "Le refroidissement étend les glaces → l'albédo augmente → plus d'énergie solaire réfléchie → le climat refroidit encore." }
+            ]
+          },
+          quiz: [
+            { q: "En période glaciaire, comment évolue le δ¹⁸O dans les glaces polaires et dans les foraminifères marins ?", options: ["Il augmente dans les deux", "Il diminue dans les glaces et augmente dans les foraminifères marins", "Il augmente dans les glaces et diminue dans les océans", "Il reste constant"], answer: 1, exp: "L'isotope lourd ¹⁸O précipite plus vite avant d'atteindre les pôles (δ¹⁸O glace faible) et reste concentré dans l'océan (δ¹⁸O foraminifères élevé)." },
+            { q: "Comment varie l'indice stomatique d'une feuille lorsque le taux de CO₂ atmosphérique augmente ?", options: ["Il augmente", "Il diminue", "Il ne dépend que de l'altitude", "Il devient nul"], answer: 1, exp: "Plus l'air est riche en CO₂, moins la plante a besoin de stomates pour l'absorber (corrélation négative)." },
+            { q: "Quelle roche témoigne directement du passage d'un ancien glacier au Carbonifère ?", options: ["La bauxite", "La tillite", "Le basalte en coussins", "L'éclogite"], answer: 1, exp: "Les tillites (moraines consolidées) et les roches moutonnées attestent de l'extension des glaciers au Carbonifère." },
+            { q: "Pourquoi la baisse de température des océans amplifie-t-elle un refroidissement climatique ?", options: ["L'eau froide dissout davantage de CO₂ atmosphérique, réduisant l'effet de serre", "L'eau froide libère du méthane", "Les océans gèlent entièrement en 10 ans", "L'albédo de l'eau liquide est de 100%"], answer: 0, exp: "La solubilité du CO₂ augmente à basse température : l'océan pompe plus de CO₂ atmosphérique, ce qui renforce le refroidissement." }
+          ]
+        },
+        {
+          id: "t7-c2",
+          num: "Chapitre 2",
+          title: "Faire face aux climats de demain",
+          summary: [
+            "Depuis 150 ans, le rejet massif de CO₂ fossile déséquilibre le cycle du carbone et provoque un réchauffement rapide modélisé dès 1980 et synthétisé par le GIEC (créé en 1988).",
+            "Ce changement climatique accélère l'effondrement de la biodiversité (destruction et fragmentation des habitats, prolifération d'espèces invasives) et fragilise les sociétés humaines (accès à l'eau potable, baisse des rendements agricoles, déplacements de maladies et migrations climatiques).",
+            "Face à ces enjeux, deux stratégies complémentaires sont indispensables : l'atténuation (réduction des émissions de gaz à effet de serre, transition énergétique, captage du CO₂) et l'adaptation (nouvelles pratiques agricoles, protection des écosystèmes)."
+          ],
+          arguments: [
+            "Repères historiques : premiers modèles climatiques (1980), création du GIEC (1988), protocole de Kyoto (1997).",
+            "Exemple d'espèce invasive favorisée par les perturbations des milieux : la renouée du Japon colonisant les berges de rivières en France.",
+            "Distinction claire au Bac entre mesures d'atténuation (agir sur les causes en limitant les GES) et mesures d'adaptation (limiter la vulnérabilité face aux effets déjà engagés)."
+          ],
+          schema: {
+            type: "t7-c2",
+            title: "Impacts du réchauffement anthropique et leviers d'action",
+            items: [
+              { num: 1, x: 180, y: 45, label: "Combustibles fossiles & Effet de serre", desc: "Rejet de CO₂ anthropique → déséquilibre du cycle du carbone → hausse de la température globale." },
+              { num: 2, x: 75, y: 120, label: "Érosion de la biodiversité", desc: "Fragmentation des habitats, rupture des chaînes alimentaires et expansion d'espèces invasives (renouée du Japon)." },
+              { num: 3, x: 285, y: 120, label: "Impacts sur les populations", desc: "Stress hydrique, baisse des rendements des agrosystèmes, extension de vecteurs de maladies et migrants climatiques." },
+              { num: 4, x: 180, y: 185, label: "Atténuation & Adaptation", desc: "Transition énergétique bas-carbone, captage de CO₂, préservation des écosystèmes et adaptation agricole." }
+            ]
+          },
+          quiz: [
+            { q: "En quelle année le GIEC (Groupe d'experts intergouvernemental sur l'évolution du climat) a-t-il été créé ?", options: ["1968", "1988", "2005", "2015"], answer: 1, exp: "Le GIEC a été fondé en 1988 pour évaluer l'état des connaissances scientifiques sur le changement climatique." },
+            { q: "Quelle mesure relève de l'atténuation du changement climatique ?", options: ["Construire une digue contre la montée des eaux", "Remplacer les centrales à charbon par des énergies décarbonées", "Climatiser les bâtiments", "Importer de l'eau potable"], answer: 1, exp: "L'atténuation vise à réduire à la source les émissions de gaz à effet de serre (ou à capter le CO₂)." },
+            { q: "Quel exemple d'espèce invasive en France est cité dans le cours ?", options: ["Le séquoia géant", "La renouée du Japon", "L'oyat des dunes", "Le pois lisse"], answer: 1, exp: "La renouée du Japon colonise rapidement les bords de rivières et élimine la flore locale." },
+            { q: "Quelle est la cause principale du réchauffement observé depuis 150 ans ?", options: ["Une variation de l'excentricité terrestre", "La combustion des énergies fossiles rejetant du CO₂ dans l'atmosphère", "Une baisse de l'activité solaire", "La formation d'une nouvelle chaîne de montagnes"], answer: 1, exp: "L'utilisation des combustibles fossiles libère du carbone stocké depuis des millions d'années et renforce l'effet de serre." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t8",
+      num: "Thème 8",
+      title: "Mouvement musculaire et système nerveux",
+      color: "indigo",
+      planBac: {
+        notions: "Caractéristiques du réflexe myotatique, potentiel d'action, synapse neurone-neurone et neuromusculaire (ne pas confondre potentiel de membrane dendritique, PA axonal et potentiel d'action musculaire), connexion cerveau-motoneurones, intégration (PPSE/PPSI), oligodendrocytes et astrocytes, plasticité cérébrale.",
+        schemas: "Schéma du réflexe myotatique avec zooms sur le message électrique (PA), la synapse neurone-neurone et la synapse neuromusculaire à connaître sur le bout des doigts. Schéma de la commande volontaire et de la sommation PPSE/PPSI. Synapse avec drogue.",
+        exemples: "Réflexe rotulien/achilléen et muscle antagoniste, expérience de Magendie, neurone géant de calmar, conotoxine, muscle de crabe + Ca²⁺, IRMf d'un patient avec AVC, action de l'alcool ou du LSD sur le circuit de la récompense."
+      },
+      chapters: [
+        {
+          id: "t8-c1",
+          num: "Chapitre 1",
+          title: "Le réflexe myotatique",
+          summary: [
+            "Le réflexe myotatique est la contraction involontaire, rapide et stéréotypée d'un muscle en réponse à son propre étirement (ex. réflexe rotulien ou achilléen), accompagnée du relâchement du muscle antagoniste.",
+            "L'arc réflexe monosynaptique comprend : le fuseau neuromusculaire (récepteur), le neurone sensitif (corps cellulaire dans le ganglion rachidien, entrée par la racine dorsale), la synapse dans la substance grise de la moelle épinière, le motoneurone (sortie par la racine ventrale) et la plaque motrice.",
+            "Dans l'axone, le message est codé en fréquence de [[pa|potentiels d'action]] (+30 mV, loi du tout ou rien). Au niveau de la synapse, il est codé en concentration de neurotransmetteurs (acétylcholine à la plaque motrice), déclenchant des PA musculaires puis la libération d'ions Ca²⁺."
+          ],
+          arguments: [
+            "Expérience de Magendie : section de la racine dorsale abolissant la sensibilité (voie afférente sensitive) ; section de la racine ventrale entraînant la paralysie (voie efférente motrice).",
+            "Enregistrement sur axone géant de calmar démontrant le seuil d'excitation et la loi du tout ou rien du potentiel d'action.",
+            "Expérience sur muscle de crabe : l'injection d'ions Ca²⁺ déclenche la contraction musculaire ; action bloquante de la conotoxine sur la transmission synaptique."
+          ],
+          schema: {
+            type: "t8-c1-step",
+            title: "Arc réflexe myotatique (Avancement point par point)"
+          },
+          quiz: [
+            { q: "Pourquoi le réflexe myotatique est-il qualifié de monosynaptique ?", options: ["Il ne fait intervenir qu'un seul muscle", "Il n'y a qu'une seule synapse entre le neurone sensitif et le motoneurone dans la moelle épinière", "Il se déroule dans le cerveau", "Il n'utilise pas de neurotransmetteurs"], answer: 1, exp: "Dans la substance grise de la moelle épinière, le neurone sensitif s'articule directement avec le motoneurone." },
+            { q: "Comment l'intensité d'un stimulus est-elle codée dans l'axone puis dans la synapse ?", options: ["Amplitude dans l'axone, fréquence dans la synapse", "Fréquence de PA dans l'axone, concentration en neurotransmetteurs dans la synapse", "Uniquement par des ions calcium", "Par la vitesse du potentiel d'action"], answer: 1, exp: "Tous les PA ont la même amplitude (+30 mV) : l'intensité est codée en fréquence de PA le long de l'axone, puis en concentration chimique dans la fente synaptique." },
+            { q: "Quel est le neurotransmetteur libéré au niveau de la synapse neuromusculaire (plaque motrice) ?", options: ["La dopamine", "L'acétylcholine", "Le cortisol", "Le GABA"], answer: 1, exp: "L'acétylcholine se fixe sur les récepteurs de la fibre musculaire, générant des PA musculaires qui libèrent le Ca²⁺ du réticulum sarcoplasmique." },
+            { q: "Par quelle racine nerveuse les axones des motoneurones quittent-ils la moelle épinière ?", options: ["La racine dorsale", "La racine ventrale", "Le ganglion rachidien", "Le bulbe rachidien"], answer: 1, exp: "Les fibres sensitives entrent par la racine dorsale (avec le ganglion rachidien) et les fibres motrices sortent par la racine ventrale." }
+          ]
+        },
+        {
+          id: "t8-c2",
+          num: "Chapitre 2",
+          title: "Le mouvement volontaire",
+          summary: [
+            "Les mouvements volontaires sont commandés par les aires motrices du cortex cérébral, assistées par les cellules gliales : les oligodendrocytes (formation de la gaine de myéline accélérant la conduction) et les astrocytes (nutrition et régulation synaptique).",
+            "Les axones des neurones pyramidaux descendent vers la moelle épinière et croisent la ligne médiane (décussation) au niveau du bulbe rachidien : la commande motrice est donc controlatérale (l'hémisphère gauche commande le côté droit).",
+            "Chaque motoneurone médullaire réalise une [[sommation|sommation spatiale et temporelle]] des messages excitateurs (PPSE) et inhibiteurs (PPSI) issus du cerveau et des récepteurs sensoriels."
+          ],
+          arguments: [
+            "Observations en IRMf montrant l'activation des aires motrices controlatérales lors d'un mouvement volontaire.",
+            "Étude clinique de patients victimes d'un AVC (lésion corticale entraînant une hémiplégie controlatérale) ou d'un traumatisme de la moelle épinière (paraplégie/tétraplégie par interruption des voies descendantes)."
+          ],
+          schema: {
+            type: "t8-c2",
+            title: "Voie motrice volontaire et intégration par le motoneurone",
+            items: [
+              { num: 1, x: 85, y: 50, label: "Cortex moteur & Cellules gliales", desc: "Départ du message volontaire. Oligodendrocytes (myéline) et astrocytes soutiennent et régulent les neurones." },
+              { num: 2, x: 180, y: 105, label: "Décussation (Bulbe rachidien)", desc: "Croisement des faisceaux d'axones moteurs : l'hémisphère cérébral gauche commande la moitié droite du corps." },
+              { num: 3, x: 180, y: 165, label: "Motoneurone — Sommation PPSE / PPSI", desc: "Intégration spatiale et temporelle des signaux excitateurs (+) et inhibiteurs (-) : déclenchement de PA si le seuil est atteint." },
+              { num: 4, x: 285, y: 165, label: "Unité motrice (Muscle effecteur)", desc: "Un motoneurone innerve plusieurs fibres musculaires, mais chaque fibre ne reçoit qu'un seul motoneurone." }
+            ]
+          },
+          quiz: [
+            { q: "Pourquoi une lésion de l'aire motrice gauche provoque-t-elle une paralysie du côté droit du corps ?", options: ["Parce que la moelle épinière est absente à droite", "Parce que les voies motrices croisent la ligne médiane au niveau du bulbe rachidien (commande controlatérale)", "Parce que les muscles droits n'ont pas d'acétylcholine", "Parce que le réflexe myotatique est inversé"], answer: 1, exp: "La décussation des voies motrices au niveau du bulbe rachidien rend la commande cérébrale controlatérale." },
+            { q: "Quel est le rôle des oligodendrocytes dans le système nerveux central ?", options: ["Produire de l'adrénaline", "Former la gaine de myéline autour des axones", "Contracter les sarcomères", "Détruire les neurotransmetteurs"], answer: 1, exp: "Les oligodendrocytes enroulent leurs prolongements autour des axones pour former la gaine de myéline, accélérant la propagation des PA." },
+            { q: "Comment le motoneurone intègre-t-il les différents messages reçus sur ses dendrites ?", options: ["Il ne garde que le message le plus lent", "Il réalise une sommation spatiale et temporelle des PPSE (+) et des PPSI (-)", "Il divise la fréquence par deux", "Il bloque tous les messages sensoriels"], answer: 1, exp: "Si la somme algébrique des PPSE et PPSI atteint le seuil d'excitation au niveau du cône axonique, le motoneurone émet des PA." },
+            { q: "Quelle est la conséquence d'une section complète de la moelle épinière ?", options: ["Perte des mouvements volontaires en dessous de la lésion mais conservation possible des réflexes médullaires", "Disparition immédiate du cortex moteur", "Augmentation de la contraction volontaire", "Aucune conséquence"], answer: 0, exp: "Les ordres cérébraux ne descendent plus sous la lésion, mais l'arc réflexe local situé plus bas reste intact." }
+          ]
+        },
+        {
+          id: "t8-c3",
+          num: "Chapitre 3",
+          title: "Le cerveau au cours de la vie",
+          summary: [
+            "Le cerveau est un organe plastique capable de remodeler ses réseaux synaptiques tout au long de la vie sous l'effet de l'apprentissage, de la mémorisation ou de la rééducation après un AVC (plasticité cérébrale), bien que cette capacité diminue avec le vieillissement.",
+            "Le bon fonctionnement cérébral repose sur l'équilibre des neurotransmetteurs. Des substances exogènes (alcool, drogues comme le LSD) se fixent sur les récepteurs synaptiques à la place des neuromédiateurs naturels, perturbent la transmission nerveuse et activent le circuit de la récompense, conduisant à l'addiction."
+          ],
+          arguments: [
+            "Cartographie corticale en IRMf montrant la réorganisation des territoires moteurs voisins après un AVC grâce à la rééducation fonctionnelle.",
+            "Compétition moléculaire au niveau des synapses entre drogues exogènes (ex. LSD, alcool) et neurotransmetteurs endogènes."
+          ],
+          schema: {
+            type: "t8-c3",
+            title: "Plasticité cérébrale et perturbation synaptique par les drogues",
+            items: [
+              { num: 1, x: 85, y: 65, label: "Apprentissage & Rééducation post-AVC", desc: "Création et renforcement de nouvelles connexions synaptiques permettant de récupérer des fonctions motrices." },
+              { num: 2, x: 265, y: 65, label: "Vieillissement cérébral", desc: "Réduction progressive du nombre de neurones et ralentissement de la plasticité synaptique." },
+              { num: 3, x: 95, y: 165, label: "Action des drogues sur les récepteurs", desc: "Molécules exogènes (alcool, LSD) mimant ou bloquant les neurotransmetteurs naturels dans la fente synaptique." },
+              { num: 4, x: 255, y: 165, label: "Circuit de la récompense & Addiction", desc: "Suractivation artificielle des neurones dopaminergiques entraînant dépendance et toxicité à moyen/long terme." }
+            ]
+          },
+          quiz: [
+            { q: "Qu'est-ce que la plasticité cérébrale ?", options: ["La rigidité définitive des connexions neuronales après l'enfance", "La capacité du cerveau à réorganiser ses réseaux de neurones en fonction de l'expérience et de la rééducation", "La multiplication illimitée des neurones moteurs", "L'action des antibiotiques sur le cerveau"], answer: 1, exp: "La plasticité cérébrale permet le remodelage synaptique lors de l'apprentissage ou de la récupération après une lésion (AVC)." },
+            { q: "Comment une drogue comme le LSD perturbe-t-elle la communication nerveuse ?", options: ["Elle détruit la gaine de myéline des muscles", "Elle se fixe sur les récepteurs synaptiques à la place des neurotransmetteurs naturels", "Elle bloque la respiration cellulaire", "Elle empêche le sang d'irriguer le cerveau"], answer: 1, exp: "En raison d'une similitude structurale, les substances exogènes agissent sur les récepteurs synaptiques et dérèglent le circuit de la récompense." },
+            { q: "Comment évolue la plasticité cérébrale au cours du vieillissement ?", options: ["Elle disparaît totalement à 20 ans", "Elle persiste toute la vie mais diminue progressivement avec l'âge", "Elle augmente exponentiellement chez les personnes âgées", "Elle ne concerne que la moelle épinière"], answer: 1, exp: "Le cerveau reste plastique à tout âge (d'où l'intérêt de l'entraînement cognitif), mais ses capacités de remodelage diminuent." },
+            { q: "Quel système cérébral est déréglé par les substances addictives ?", options: ["Le fuseau neuromusculaire", "Le circuit de la récompense", "Le bulbe rachidien", "Le cortex visuel primaire uniquement"], answer: 1, exp: "Les substances psychoactives surstimulent le circuit de la récompense, générant un phénomène d'addiction." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t9",
+      num: "Thème 9",
+      title: "Produire le mouvement",
+      color: "rose",
+      planBac: {
+        notions: "Organisation du muscle strié squelettique, rôle de l'ATP et du Ca²⁺ dans le raccourcissement du sarcomère, production d'ATP dans la mitochondrie (respiration cellulaire), fermentation lactique, métabolisme aérobie vs anaérobie, origine et mécanismes des diabètes de type 1 et 2, régulation de la glycémie (insuline, glucagon, foie, pancréas, muscles).",
+        schemas: "Schéma de la contraction d'un sarcomère et cycle simplifié de la myosine à connaître. Schéma fonctionnel de la respiration cellulaire (glycolyse, cycle de Krebs, chaîne respiratoire) sur le bout des doigts. Schéma de régulation d'une valeur de consigne (glycémie).",
+        exemples: "Myopathie de Duchenne (mutation dystrophine), observation microscopique de fibres musculaires, expérience de contraction du muscle d'huître (ECE), EXAO respiration/fermentation, observation de pancréas diabétique, expérience du foie lavé."
+      },
+      chapters: [
+        {
+          id: "t9-c1",
+          num: "Chapitre 1",
+          title: "La contraction musculaire",
+          summary: [
+            "Les muscles striés squelettiques sont reliés aux os par des tendons et fonctionnent par paires antagonistes. Chaque muscle est composé de faisceaux de fibres musculaires (cellules géantes plurinucléées) contenant des myofibrilles formées d'une succession de [[sarcomere|sarcomères]].",
+            "Lors de la contraction, le sarcomère se raccourcit par glissement des filaments fins d'actine le long des filaments épais de myosine, sans que les filaments eux-mêmes ne changent de longueur.",
+            "En présence d'ions Ca²⁺ (libérés par le réticulum sarcoplasmique) qui démasquent les sites de fixation sur l'actine, les têtes de myosine (mécanoenzymes) effectuent des cycles « attachement – pivotement (grâce à l'hydrolyse de l'ATP en ADP + Pi) – détachement (fixation d'un nouvel ATP) »."
+          ],
+          arguments: [
+            "Observation microscopique de fibres musculaires striées montrant l'alternance des bandes claires et sombres des sarcomères.",
+            "Expérience ECE sur fibre musculaire d'huître : la contraction nécessite simultanément la présence d'ions Ca²⁺ et d'ATP (blocage par un inhibiteur de synthèse d'ATP).",
+            "Myopathie de Duchenne (maladie récessive liée à l'X, 1 garçon/3 500) : mutation du gène de la dystrophine (protéine reliant le cytosquelette à la matrice extracellulaire), provoquant une dégénérescence progressive des fibres musculaires."
+          ],
+          schema: {
+            type: "t9-c1",
+            title: "Structure du sarcomère et cycle moléculaire actine-myosine",
+            items: [
+              { num: 1, x: 80, y: 55, label: "Sarcomère au repos (Actine / Myosine)", desc: "Filaments fins d'actine et épais de myosine imbriqués. Sans Ca²⁺, les sites de liaison sur l'actine sont masqués." },
+              { num: 2, x: 260, y: 55, label: "Fixation du Ca²⁺ & Attachement", desc: "L'arrivée du Ca²⁺ libère les sites sur l'actine : la tête de myosine (chargée en ADP + Pi) se lie à l'actine." },
+              { num: 3, x: 260, y: 165, label: "Pivotement (Moteur moléculaire)", desc: "La libération d'ADP + Pi provoque le pivotement de la tête de myosine et fait glisser le filament d'actine vers le centre." },
+              { num: 4, x: 80, y: 165, label: "Détachement & Hydrolyse d'un nouvel ATP", desc: "La fixation d'un nouvel ATP détache la tête de myosine ; son hydrolyse la réarme pour un nouveau cycle." }
+            ]
+          },
+          quiz: [
+            { q: "Que se passe-t-il au niveau des filaments d'actine et de myosine lors de la contraction ?", options: ["Les filaments d'actine se raccourcissent de moitié", "Ils coulissent les uns par rapport aux autres sans changer de longueur", "La myosine se dissout dans le cytoplasme", "Les stries Z s'écartent"], answer: 1, exp: "La longueur des filaments d'actine et de myosine reste constante : c'est leur glissement qui raccourcit le sarcomère." },
+            { q: "Quel est le rôle précis des ions calcium (Ca²⁺) dans la contraction ?", options: ["Ils fournissent l'énergie chimique à la place de l'ATP", "Ils libèrent les sites de fixation des têtes de myosine sur l'actine", "Ils détachent la myosine de l'actine", "Ils fabriquent de la dystrophine"], answer: 1, exp: "Le Ca²⁺ libéré par le réticulum sarcoplasmique se fixe sur les protéines associées à l'actine et rend possible l'attachement de la myosine." },
+            { q: "Quelle est la cause moléculaire de la myopathie de Duchenne ?", options: ["Un manque d'insuline", "Une mutation du gène de la dystrophine, protéine d'ancrage de la cellule musculaire", "Une carence en calcium alimentaire", "Une destruction de la moelle épinière"], answer: 1, exp: "Sans dystrophine fonctionnelle, la membrane de la fibre musculaire se déchire lors des contractions répétées." },
+            { q: "Quel événement permet le détachement de la tête de myosine en fin de cycle ?", options: ["La fixation d'une nouvelle molécule d'ATP", "La sortie du calcium", "L'arrivée d'un potentiel d'action", "La production d'acide lactique"], answer: 0, exp: "C'est la fixation d'un nouvel ATP qui détache la tête de myosine de l'actine (sans ATP, le muscle reste rigide)." }
+          ]
+        },
+        {
+          id: "t9-c2",
+          num: "Chapitre 2",
+          title: "L'origine de l'énergie de la contraction musculaire",
+          summary: [
+            "L'hydrolyse de l'ATP (ATP + H₂O → ADP + Pi + 30,5 kJ/mol) fournit l'énergie de la contraction. Deux voies régénèrent l'ATP à partir du glucose : la respiration cellulaire (aérobie) et la fermentation lactique (anaérobie).",
+            "La respiration cellulaire (C₆H₁₂O₆ + 6 O₂ + 6 H₂O → 6 CO₂ + 12 H₂O + 36 ATP, rendement ~36%) comprend 3 étapes : la glycolyse dans le hyaloplasme (glucose → 2 pyruvates + 2 R'H₂ + 2 ATP), le cycle de Krebs dans la matrice mitochondriale (décarboxylation complète en CO₂ + R'H₂ + ATP) et la chaîne respiratoire dans la membrane interne mitochondriale (réoxydation des R'H₂ par O₂, gradient H⁺ et ATP-synthase).",
+            "La fermentation lactique (cytoplasme, sans O₂) réduit le pyruvate en acide lactique pour régénérer R' (2 ATP seulement, risque de crampes). À l'effort, le muscle utilise l'ATP libre (quelques s), la phosphocréatine (~30 s), puis la voie anaérobie (fibres II, sprint) ou aérobie (fibres I, endurance)."
+          ],
+          arguments: [
+            "Expérimentation assistée par ordinateur (EXAO) mettant en évidence la consommation d'O₂ et le rejet de CO₂ lors de la respiration cellulaire.",
+            "Comparaison des bilans énergétiques : oxydation complète en aérobie (34 à 36 ATP, rendement ~36%) contre oxydation incomplète par fermentation lactique (2 ATP, déchet organique : lactate).",
+            "Adaptation à l'entraînement grâce aux cellules satellites (cellules souches musculaires) vs risques graves liés au dopage par stéroïdes anabolisants."
+          ],
+          schema: {
+            type: "t9-c2",
+            title: "Respiration cellulaire mitochondriale vs Fermentation lactique",
+            items: [
+              { num: 1, x: 75, y: 65, label: "1. Glycolyse (Hyaloplasme)", desc: "Oxydation partielle du glucose en 2 pyruvates avec production de 2 ATP et réduction de 2 R' en 2 R'H₂." },
+              { num: 2, x: 255, y: 55, label: "2. Cycle de Krebs (Matrice)", desc: "Décarboxylation complète du pyruvate en CO₂ avec formation de composés réduits R'H₂ et d'ATP." },
+              { num: 3, x: 255, y: 155, label: "3. Chaîne respiratoire & ATP-synthase", desc: "Réoxydation des R'H₂ par O₂ (membrane interne), création d'un gradient H⁺ et synthèse massive d'ATP (~36 ATP total)." },
+              { num: 4, x: 75, y: 165, label: "Fermentation lactique (Anaérobie)", desc: "En l'absence d'O₂, réduction du pyruvate en acide lactique dans le cytoplasme régénérant R' (bilan : 2 ATP seulement)." }
+            ]
+          },
+          quiz: [
+            { q: "Où se déroule la chaîne respiratoire mitochondriale qui produit la majorité de l'ATP ?", options: ["Dans le hyaloplasme", "Dans la membrane interne de la mitochondrie", "Dans le noyau", "Dans le réticulum sarcoplasmique"], answer: 1, exp: "La membrane interne de la mitochondrie porte les transporteurs d'électrons et les sphères pédonculées (ATP-synthases)." },
+            { q: "Quel est l'accepteur final d'électrons dans la chaîne respiratoire aérobie ?", options: ["Le dioxyde de carbone (CO₂)", "Le dioxygène (O₂)", "L'acide lactique", "Le glycogène"], answer: 1, exp: "Le dioxygène (O₂) réoxyde les transporteurs R'H₂ en R' et est réduit en eau (H₂O)." },
+            { q: "Pourquoi la fermentation lactique produit-elle beaucoup moins d'ATP que la respiration ?", options: ["Parce qu'elle n'utilise pas de glucose", "Parce que l'oxydation du glucose est incomplète (il reste de l'énergie chimique dans l'acide lactique)", "Parce qu'elle se déroule dans la mitochondrie", "Parce qu'elle consomme trop d'O₂"], answer: 1, exp: "La fermentation s'arrête au stade pyruvate/lactate sans oxydation complète en CO₂, ne produisant que 2 ATP par mole de glucose." },
+            { q: "Quel type de fibres musculaires est privilégié lors d'un effort d'endurance prolongé ?", options: ["Les fibres de type II (fermentation)", "Les fibres de type I (riches en mitochondries, métabolisme aérobie)", "Uniquement la phosphocréatine", "Les cellules adipeuses"], answer: 1, exp: "Les fibres de type I sont très vascularisées et riches en mitochondries pour soutenir le métabolisme aérobie." }
+          ]
+        },
+        {
+          id: "t9-c3",
+          num: "Chapitre 3",
+          title: "Les flux de glucose",
+          summary: [
+            "Malgré les repas et l'activité physique, la [[glycemie|glycémie]] est maintenue autour de 1 g/L par un système de régulation hormonale impliquant le pancréas endocrine, le foie et les muscles.",
+            "Après un repas, la hausse de glycémie stimule les cellules β des îlots de Langerhans du pancréas, qui sécrètent l'insuline (hormone hypoglycémiante) : elle active le recrutement des transporteurs membranaires GLUT et la mise en réserve du glucose sous forme de glycogène (foie et muscles).",
+            "À jeun ou à l'effort, la baisse de glycémie stimule les cellules α qui sécrètent le glucagon (hormone hyperglycémiante) : il déclenche l'hydrolyse du glycogène (glycogénolyse) uniquement dans le foie, seul organe capable de libérer du glucose dans le sang. Le diabète correspond à une hyperglycémie chronique (type 1 auto-immun ou type 2 par insulinorésistance)."
+          ],
+          arguments: [
+            "Expérience historique du foie lavé (Claude Bernard) démontrant que le foie stocke le glucose sous forme de glycogène et le libère progressivement dans le sang.",
+            "Observation microscopique de coupes de pancréas montrant la destruction des cellules β des îlots de Langerhans chez un patient atteint de diabète de type 1.",
+            "Différence fondamentale : le foie possède des récepteurs à l'insuline et au glucagon et exporte du glucose ; le muscle n'a pas de récepteurs au glucagon et garde son glycogène pour son usage propre."
+          ],
+          schema: {
+            type: "t9-c3",
+            title: "Boucle de régulation de la glycémie (~1 g/L)",
+            items: [
+              { num: 1, x: 180, y: 40, label: "Paramètre réglé : Glycémie (1 g/L)", desc: "Valeur de consigne maintenue constante malgré l'alternance des repas et des périodes de jeûne ou d'effort." },
+              { num: 2, x: 75, y: 110, label: "Cellules β → Insuline (Hypoglycémiante)", desc: "Sécrétée en cas d'hyperglycémie : augmente les canaux GLUT membranaires et stimule la glycogénogenèse (foie + muscles)." },
+              { num: 3, x: 285, y: 110, label: "Cellules α → Glucagon (Hyperglycémiant)", desc: "Sécrété en cas d'hypoglycémie : stimule la glycogénolyse et la libération de glucose par le foie." },
+              { num: 4, x: 180, y: 185, label: "Foie (Effecteur central) vs Muscles", desc: "Seul le foie peut restituer du glucose au sang ; le muscle consomme son glycogène uniquement sur place." }
+            ]
+          },
+          quiz: [
+            { q: "Pourquoi le muscle ne peut-il pas libérer de glucose dans le sang en cas d'hypoglycémie ?", options: ["Il ne stocke pas de glycogène", "Il ne possède ni récepteurs au glucagon ni l'enzyme permettant de libérer le glucose hors de la cellule", "Il n'est pas irrigué par le sang", "Il est détruit par l'insuline"], answer: 1, exp: "Le glycogène musculaire est une réserve strictement privée pour la contraction ; seul le foie régule la glycémie sanguine." },
+            { q: "Quelle est l'origine du diabète de type 1 (insulino-dépendant) ?", options: ["Une alimentation trop riche en lipides", "La destruction auto-immune des cellules β des îlots de Langerhans", "Une hypersécrétion de glucagon", "Une mutation de la dystrophine"], answer: 1, exp: "La disparition des cellules β empêche la production d'insuline, nécessitant des injections régulières d'insuline." },
+            { q: "Quel est le mécanisme du diabète de type 2 ?", options: ["L'absence totale de pancréas", "Une perte de sensibilité des cellules cibles à l'insuline (insulinorésistance)", "Une destruction des cellules α", "Un excès de transporteurs GLUT"], answer: 1, exp: "Dans le diabète de type 2 (multifactoriel à forte composante génétique), l'insuline est produite mais les récepteurs cibles y répondent mal." },
+            { q: "Que démontre l'expérience du foie lavé ?", options: ["Que le foie produit de l'insuline", "Que le foie stocke le glucose sous forme insoluble (glycogène) puis le libère dans le sang", "Que le foie détruit les globules rouges", "Que le glucagon est produit par le foie"], answer: 1, exp: "Après lavage total du glucose libre, un foie laissé à température ambiante libère à nouveau du glucose issu de l'hydrolyse de son glycogène." }
+          ]
+        }
+      ]
+    },
+    {
+      id: "t10",
+      num: "Thème 10",
+      title: "Le stress",
+      color: "purple",
+      planBac: {
+        notions: "Réponse de l'organisme à un stress aigu (phase d'alarme à adrénaline, phase de résistance à cortisol, phase de résilience par rétrocontrôle négatif), lien cerveau-glandes surrénales (système limbique, hypothalamus NPO/NPV, CRH, hypophyse ACTH), stress chronique et plasticité mal-adaptative, traitements médicamenteux et non médicamenteux.",
+        schemas: "Le schéma bilan complet sur le stress (axe hypothalamo-hypophyso-surrénalien et boucle de rétrocontrôle négatif du cortisol).",
+        exemples: "Test de Stroop, IRM fonctionnelle (amygdale, hippocampe, cortex préfrontal), benzodiazépines (synapses à GABA), méditation de pleine conscience."
+      },
+      chapters: [
+        {
+          id: "t10-c1",
+          num: "Chapitre 1",
+          title: "L'adaptabilité de l'organisme au stress aigu",
+          summary: [
+            "Face à un agent stresseur perçu par le système limbique (amygdale, hippocampe, cortex préfrontal), le noyau préoptique (NPO) lève son inhibition sur le noyau paraventriculaire (NPV) de l'hypothalamus, déclenchant la réponse adaptative du [[stress_aigu|stress aigu]] en 3 phases.",
+            "1. Phase d'alarme (rapide, nerveuse) : le NPV stimule la médullosurrénale (cellules chromaffines) qui libère l'adrénaline → hausse des fréquences cardiaque et ventilatoire, glycogénolyse et dilatation pupillaire.",
+            "2. Phase de résistance (plus lente, hormonale) : le NPV sécrète la CRH → l'hypophyse antérieure libère l'ACTH → la corticosurrénale (spongiocytes) sécrète le cortisol → mobilisation de glucose (néoglucogenèse) et freinage de la réaction inflammatoire.",
+            "3. Phase de résilience : le cortisol exerce un rétrocontrôle négatif sur le complexe hypothalamo-hypophysaire, ramenant l'organisme à l'équilibre."
+          ],
+          arguments: [
+            "Protocoles expérimentaux d'induction de stress aigu (ex. test de Stroop) couplés à l'IRMf montrant l'activation de l'amygdale et du cortex préfrontal.",
+            "Double voie de commande des glandes surrénales : voie nerveuse rapide vers la médullosurrénale (adrénaline) et cascade neuro-hormonale NPV → CRH → hypophyse → ACTH → corticosurrénale (cortisol).",
+            "Rôle essentiel du rétrocontrôle négatif du cortisol permettant l'arrêt de la réponse et le retour à l'homéostasie (résilience)."
+          ],
+          schema: {
+            type: "t10-c1",
+            title: "Axe hypothalamo-hypophyso-surrénalien et rétrocontrôle",
+            items: [
+              { num: 1, x: 80, y: 55, label: "Système limbique → Hypothalamus (NPV)", desc: "Perception du stress par l'amygdale/hippocampe : levée d'inhibition du NPO et activation du noyau paraventriculaire (NPV)." },
+              { num: 2, x: 265, y: 55, label: "Phase d'alarme : Adrénaline", desc: "Voie nerveuse rapide vers la médullosurrénale : libération d'adrénaline (tachycardie, polypnée, glycogénolyse)." },
+              { num: 3, x: 265, y: 155, label: "Phase de résistance : CRH → ACTH → Cortisol", desc: "Cascade hormonale lente vers la corticosurrénale : sécrétion de cortisol (néoglucogenèse, inhibition immunitaire)." },
+              { num: 4, x: 80, y: 155, label: "Phase de résilience : Rétrocontrôle négatif", desc: "Le cortisol inhibe l'hypothalamus et l'hypophyse, stoppant la sécrétion hormonale et restaurant l'équilibre." }
+            ]
+          },
+          quiz: [
+            { q: "Quelle hormone est libérée en premier lors de la phase d'alarme du stress aigu ?", options: ["Le cortisol", "L'adrénaline", "L'insuline", "L'ACTH"], answer: 1, exp: "La stimulation nerveuse rapide de la médullosurrénale libère immédiatement de l'adrénaline." },
+            { q: "Quelle est la cascade hormonale exacte conduisant à la sécrétion de cortisol ?", options: ["ACTH → CRH → Cortisol", "CRH (hypothalamus) → ACTH (hypophyse) → Cortisol (corticosurrénale)", "Adrénaline → Glucagon → Cortisol", "GABA → CRH → Cortisol"], answer: 1, exp: "Le NPV hypothalamique sécrète la CRH qui stimule la sécrétion d'ACTH par l'hypophyse antérieure, activant le cortex surrénal." },
+            { q: "Comment s'opère le retour à l'état normal (phase de résilience) ?", options: ["Par destruction des glandes surrénales", "Par rétrocontrôle négatif du cortisol sur le complexe hypothalamo-hypophysaire", "Par sécrétion massive d'adrénaline", "Par blocage des récepteurs GABA"], answer: 1, exp: "Le cortisol se fixe sur ses récepteurs hypothalamiques et hypophysaires et inhibe sa propre chaîne de stimulation." },
+            { q: "Quel est l'effet du cortisol sur le système immunitaire en phase de résistance ?", options: ["Il déclenche une forte fièvre", "Il inhibe la réaction inflammatoire et immunitaire", "Il multiplie les lymphocytes", "Il n'a aucun effet"], answer: 1, exp: "Le cortisol freine la réponse inflammatoire pour économiser l'énergie (propriété utilisée en médecine avec la cortisone)." }
+          ]
+        },
+        {
+          id: "t10-c2",
+          num: "Chapitre 2",
+          title: "L'organisme dépassé : le stress chronique",
+          summary: [
+            "Lorsque les agents stresseurs persistent, les récepteurs au cortisol perdent leur sensibilité : le rétrocontrôle négatif est débordé et la sécrétion de cortisol demeure chroniquement élevée.",
+            "Ce stress chronique provoque des troubles du sommeil, une dépression, des perturbations métaboliques (insulinorésistance, obésité), un dérèglement immunitaire ainsi qu'une plasticité cérébrale mal-adaptative (modification des réseaux de l'amygdale et de l'hippocampe).",
+            "La prise en charge associe des approches non médicamenteuses (méditation de pleine conscience, activité physique, thérapies cognitivo-comportementales, hygiène du sommeil) et, si nécessaire sous contrôle médical strict, des anxiolytiques comme les benzodiazépines qui potentialisent les synapses inhibitrices à GABA."
+          ],
+          arguments: [
+            "Désensibilisation des récepteurs au cortisol expliquant la rupture du rétrocontrôle négatif et la pérennisation de l'hypercortisolémie.",
+            "Mode d'action des benzodiazépines : fixation sur les récepteurs postsynaptiques au GABA (neurotransmetteur inhibiteur), augmentant l'entrée d'ions Cl⁻ (hyperpolarisation / PPSI) et réduisant l'anxiété et le tonus musculaire.",
+            "Effets mesurables de la méditation de pleine conscience sur l'activité de l'amygdale et la baisse du cortisol sanguin."
+          ],
+          schema: {
+            type: "t10-c2",
+            title: "Débordement du stress chronique et mécanismes de soin",
+            items: [
+              { num: 1, x: 85, y: 60, label: "Perte de sensibilité au cortisol", desc: "L'exposition prolongée désensibilise les récepteurs : le rétrocontrôle négatif ne fonctionne plus." },
+              { num: 2, x: 265, y: 60, label: "Plasticité mal-adaptative", desc: "Remodelage néfaste des réseaux de l'amygdale et de l'hippocampe (anxiété, troubles de mémoire, sommeil)." },
+              { num: 3, x: 85, y: 165, label: "Benzodiazépines & Synapses à GABA", desc: "Potentialisation de l'effet du neurotransmetteur inhibiteur GABA → effet anxiolytique et myorelaxant." },
+              { num: 4, x: 265, y: 165, label: "Méditation, Sport & TCC", desc: "Pratiques non médicamenteuses régulant l'activité de l'amygdale et restaurant l'équilibre physiologique." }
+            ]
+          },
+          quiz: [
+            { q: "Pourquoi le rétrocontrôle négatif échoue-t-il lors d'un stress chronique ?", options: ["Le cortex surrénal ne produit plus de cortisol", "Les récepteurs au cortisol perdent leur sensibilité", "L'hypophyse disparaît", "Le GABA détruit le cortisol"], answer: 1, exp: "La stimulation prolongée entraîne une désensibilisation des récepteurs au cortisol, empêchant l'inhibition de l'axe hypothalamo-hypophysaire." },
+            { q: "Sur quel type de synapse agissent les benzodiazépines ?", options: ["Les synapses excitatrices à acétylcholine", "Les synapses inhibitrices à GABA", "La plaque motrice uniquement", "Les récepteurs à l'insuline"], answer: 1, exp: "Les benzodiazépines augmentent l'affinité du récepteur pour le GABA (neurotransmetteur inhibiteur), favorisant le relâchement." },
+            { q: "Comment nomme-t-on le remodelage néfaste de l'amygdale et de l'hippocampe sous l'effet du stress chronique ?", options: ["La plasticité mal-adaptative", "La résilience", "L'endosymbiose", "La somation spatiale"], answer: 0, exp: "L'excès durable de cortisol altère les réseaux neuronaux de l'amygdale et de l'hippocampe : on parle de plasticité mal-adaptative." },
+            { q: "Quelle pratique non médicamenteuse contribue à réduire l'activité de l'amygdale et le taux de cortisol ?", options: ["La méditation de pleine conscience et l'activité physique régulière", "La consommation d'alcool", "La privation de sommeil", "La prise libre de cortisone"], answer: 0, exp: "La méditation de pleine conscience, le sport et les thérapies comportementales aident à restaurer l'équilibre émotionnel et hormonal." }
+          ]
+        }
+      ]
+    }
+  ]
+};
+
+/* ============================================================================
+   ÉTAT DE L'APPLICATION & PERSISTANCE LOCALE
+   ============================================================================ */
+let COURS_DATA = JSON.parse(localStorage.getItem('svt_term_data_v2')) || JSON.parse(JSON.stringify(DEFAULT_COURS_DATA));
+let state = {
+  tab: 'cours',
+  selectedThemeFilter: 'all',
+  searchQuery: '',
+  activeChapterId: null,
+  chapterSubTab: 'resume',
+  schemaMode: 'explore',
+  selectedPin: 1,
+  schemaQuizTarget: 1,
+  schemaQuizScore: { ok: 0, total: 0 },
+  schemaQuizFeedback: null,
+  reflexStep: 1,
+  quizAnswers: {},
+  quizSubmitted: false,
+  flashcardTheme: 'all',
+  flashcardIndex: 0,
+  flashcardFlipped: false,
+  completedChapters: JSON.parse(localStorage.getItem('svt_term_completed_v2')) || [],
+  bestScores: JSON.parse(localStorage.getItem('svt_term_scores_v2')) || {}
+};
+
+const COLOR_MAP = {
+  emerald: { badge: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900/50 dark:text-emerald-300', border: 'border-emerald-200 dark:border-emerald-800/60', accent: 'bg-emerald-600' },
+  teal:    { badge: 'bg-teal-100 text-teal-800 dark:bg-teal-900/50 dark:text-teal-300', border: 'border-teal-200 dark:border-teal-800/60', accent: 'bg-teal-600' },
+  amber:   { badge: 'bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300', border: 'border-amber-200 dark:border-amber-800/60', accent: 'bg-amber-600' },
+  green:   { badge: 'bg-green-100 text-green-800 dark:bg-green-900/50 dark:text-green-300', border: 'border-green-200 dark:border-green-800/60', accent: 'bg-green-600' },
+  pink:    { badge: 'bg-pink-100 text-pink-800 dark:bg-pink-900/50 dark:text-pink-300', border: 'border-pink-200 dark:border-pink-800/60', accent: 'bg-pink-600' },
+  lime:    { badge: 'bg-lime-100 text-lime-800 dark:bg-lime-900/50 dark:text-lime-300', border: 'border-lime-200 dark:border-lime-800/60', accent: 'bg-lime-600' },
+  sky:     { badge: 'bg-sky-100 text-sky-800 dark:bg-sky-900/50 dark:text-sky-300', border: 'border-sky-200 dark:border-sky-800/60', accent: 'bg-sky-600' },
+  indigo:  { badge: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900/50 dark:text-indigo-300', border: 'border-indigo-200 dark:border-indigo-800/60', accent: 'bg-indigo-600' },
+  rose:    { badge: 'bg-rose-100 text-rose-800 dark:bg-rose-900/50 dark:text-rose-300', border: 'border-rose-200 dark:border-rose-800/60', accent: 'bg-rose-600' },
+  purple:  { badge: 'bg-purple-100 text-purple-800 dark:bg-purple-900/50 dark:text-purple-300', border: 'border-purple-200 dark:border-purple-800/60', accent: 'bg-purple-600' }
+};
+
+function saveProgress() {
+  localStorage.setItem('svt_term_completed_v2', JSON.stringify(state.completedChapters));
+  localStorage.setItem('svt_term_scores_v2', JSON.stringify(state.bestScores));
+  updateProgressBadge();
+}
+
+function updateProgressBadge() {
+  const totalChapters = COURS_DATA.themes.reduce((acc, t) => acc + t.chapters.length, 0);
+  const badge = document.getElementById('progress-badge');
+  if (badge) badge.textContent = `${state.completedChapters.length}/${totalChapters} revus`;
+}
+
+function toggleDarkMode() {
+  document.documentElement.classList.toggle('dark');
+  localStorage.setItem('svt_term_dark', document.documentElement.classList.contains('dark') ? '1' : '0');
+}
+if (localStorage.getItem('svt_term_dark') === '1') {
+  document.documentElement.classList.add('dark');
+}
+
+function parseKeywords(text) {
+  return text.replace(/\[\[([a-zA-Z0-9_]+)\|([^\]]+)\]\]/g, (_, key, label) => {
+    return `<button onclick="openDefModal('${key}')" class="font-semibold text-emerald-700 dark:text-emerald-300 underline decoration-dotted underline-offset-2 hover:text-emerald-500">${label}</button>`;
+  });
+}
+
+function openDefModal(key) {
+  const def = COURS_DATA.definitions[key];
+  if (!def) return;
+  document.getElementById('def-title').textContent = def.title;
+  document.getElementById('def-body').textContent = def.text;
+  const modal = document.getElementById('def-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeDefModal() {
+  const modal = document.getElementById('def-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  state.activeChapterId = null;
+  document.querySelectorAll('.nav-btn').forEach(btn => {
+    const active = btn.dataset.tab === tab;
+    btn.className = `nav-btn flex flex-col items-center justify-center py-1 rounded-xl transition ${
+      active ? 'text-emerald-600 dark:text-emerald-400 font-bold' : 'text-slate-500 dark:text-slate-400'
+    }`;
+  });
+  render();
+}
+
+function openChapter(chapterId) {
+  state.activeChapterId = chapterId;
+  state.chapterSubTab = 'resume';
+  state.schemaMode = 'explore';
+  state.selectedPin = 1;
+  state.reflexStep = 1;
+  state.quizAnswers = {};
+  state.quizSubmitted = false;
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleChapterCompleted(chapterId) {
+  const idx = state.completedChapters.indexOf(chapterId);
+  if (idx === -1) state.completedChapters.push(chapterId);
+  else state.completedChapters.splice(idx, 1);
+  saveProgress();
+  render();
+}
+
+/* ============================================================================
+   RENDU DES SCHÉMAS VECTORIELS SVG INTERACTIFS (DONT RÉFLEXE POINT PAR POINT)
+   ============================================================================ */
+function renderInteractiveSchema(chapter) {
+  // Cas spécial Thème 8 Chapitre 1 : Arc réflexe myotatique pas-à-pas contrôlé par l'élève
+  if (chapter.schema.type === 't8-c1-step') {
+    const steps = [
+      {
+        id: 1,
+        title: "1. Stimulus : étirement du muscle",
+        detail: "Un choc sur le tendon (ex. réflexe rotulien ou achilléen) étire brutalement le muscle extenseur."
+      },
+      {
+        id: 2,
+        title: "2. Récepteur : fuseau neuromusculaire",
+        detail: "L'étirement est détecté par le fuseau neuromusculaire situé dans le muscle, qui génère un message nerveux sensitif."
+      },
+      {
+        id: 3,
+        title: "3. Voie afférente : neurone sensitif (racine dorsale)",
+        detail: "Les potentiels d'action (codés en fréquence, +30 mV) circulent dans l'axone sensitif, passent par le ganglion rachidien et entrent par la corne dorsale de la moelle épinière."
+      },
+      {
+        id: 4,
+        title: "4. Centre nerveux : synapse dans la substance grise",
+        detail: "Dans la substance grise de la moelle épinière, le neurone sensitif communique directement par une synapse chimique (codage en concentration de neurotransmetteurs) avec le motoneurone (réflexe monosynaptique)."
+      },
+      {
+        id: 5,
+        title: "5. Voie efférente : motoneurone (racine ventrale)",
+        detail: "Le message nerveux moteur quitte la moelle épinière par la racine ventrale en direction du muscle étiré (tandis qu'un interneurone inhibiteur bloque le motoneurone du muscle antagoniste)."
+      },
+      {
+        id: 6,
+        title: "6. Effecteur : plaque motrice et contraction",
+        detail: "Au niveau de la synapse neuromusculaire, l'acétylcholine déclenche des PA musculaires puis la libération d'ions Ca²⁺ par le réticulum sarcoplasmique, provoquant la contraction du muscle."
+      }
+    ];
+
+    const current = steps.find(s => s.id === state.reflexStep) || steps[0];
+
+    return `
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Arc réflexe pas-à-pas</h3>
+          <span class="text-[11px] font-semibold text-slate-500">Étape ${current.id} / 6</span>
+        </div>
+
+        <!-- Sélecteur numérique des 6 étapes -->
+        <div class="flex items-center justify-between gap-1 bg-slate-100 dark:bg-slate-900 p-1.5 rounded-xl">
+          ${steps.map(s => `
+            <button
+              onclick="state.reflexStep = ${s.id}; render();"
+              class="flex-1 py-1.5 rounded-lg text-xs font-bold transition ${
+                s.id === current.id
+                  ? 'bg-indigo-600 text-white shadow'
+                  : s.id < current.id
+                    ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-900/40 dark:text-indigo-300'
+                    : 'text-slate-500 hover:bg-white/60 dark:hover:bg-slate-800'
+              }">
+              ${s.id}
+            </button>
+          `).join('')}
+        </div>
+
+        <!-- Schéma SVG interactif sans animation automatique -->
+        <svg viewBox="0 0 360 225" class="w-full h-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+          <!-- Muscle extenseur -->
+          <rect x="20" y="142" width="130" height="42" rx="18"
+                fill="${current.id === 1 || current.id === 6 ? '#fee2e2' : '#e2e8f0'}"
+                stroke="${current.id === 1 || current.id === 6 ? '#ef4444' : '#94a3b8'}" stroke-width="2.5"/>
+          <text x="85" y="167" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Muscle étiré</text>
+
+          <!-- Tendon + Étape 1 -->
+          <line x1="150" y1="163" x2="180" y2="163" stroke="#64748b" stroke-width="5" stroke-linecap="round"/>
+          <g onclick="state.reflexStep = 1; render();" class="cursor-pointer">
+            <circle cx="172" cy="138" r="13" fill="${current.id === 1 ? '#f59e0b' : '#64748b'}"/>
+            <text x="172" y="142" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">1</text>
+          </g>
+
+          <!-- Fuseau neuromusculaire + Étape 2 -->
+          <g onclick="state.reflexStep = 2; render();" class="cursor-pointer">
+            <ellipse cx="65" cy="152" rx="18" ry="7" fill="${current.id === 2 ? '#3b82f6' : '#93c5fd'}"/>
+            <circle cx="42" cy="128" r="13" fill="${current.id === 2 ? '#3b82f6' : '#64748b'}"/>
+            <text x="42" y="132" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">2</text>
+          </g>
+
+          <!-- Coupe de la moelle épinière -->
+          <ellipse cx="285" cy="102" rx="60" ry="74" fill="#ffffff" stroke="#94a3b8" stroke-width="2"/>
+          <path d="M265,62 Q285,82 305,62 Q315,102 305,142 Q285,122 265,142 Q255,102 265,62 Z"
+                fill="#cbd5e1" stroke="#64748b" stroke-width="1.5"/>
+          <text x="285" y="192" text-anchor="middle" font-size="10" font-weight="bold" fill="#64748b">Moelle épinière</text>
+
+          <!-- Voie sensitive dorsale + Étape 3 -->
+          <path d="M 65 145 C 65 42, 175 42, 268 75" fill="none"
+                stroke="${current.id === 3 ? '#2563eb' : '#93c5fd'}"
+                stroke-width="${current.id === 3 ? '4' : '2.5'}"
+                stroke-dasharray="${current.id >= 3 ? 'none' : '4 4'}"/>
+          <circle cx="185" cy="49" r="8" fill="${current.id === 3 ? '#2563eb' : '#93c5fd'}"/>
+          <g onclick="state.reflexStep = 3; render();" class="cursor-pointer">
+            <circle cx="145" cy="33" r="13" fill="${current.id === 3 ? '#2563eb' : '#64748b'}"/>
+            <text x="145" y="37" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">3</text>
+          </g>
+
+          <!-- Synapse centrale + Étape 4 -->
+          <g onclick="state.reflexStep = 4; render();" class="cursor-pointer">
+            <circle cx="275" cy="99" r="13" fill="${current.id === 4 ? '#8b5cf6' : '#64748b'}"/>
+            <text x="275" y="103" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">4</text>
+          </g>
+
+          <!-- Voie motrice ventrale + Étape 5 -->
+          <path d="M 268 125 C 210 132, 145 117, 115 149" fill="none"
+                stroke="${current.id === 5 ? '#10b981' : '#6ee7b7'}"
+                stroke-width="${current.id === 5 ? '4' : '2.5'}"
+                stroke-dasharray="${current.id >= 5 ? 'none' : '4 4'}"/>
+          <g onclick="state.reflexStep = 5; render();" class="cursor-pointer">
+            <circle cx="198" cy="113" r="13" fill="${current.id === 5 ? '#10b981' : '#64748b'}"/>
+            <text x="198" y="117" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">5</text>
+          </g>
+
+          <!-- Plaque motrice + Étape 6 -->
+          <g onclick="state.reflexStep = 6; render();" class="cursor-pointer">
+            <circle cx="115" cy="163" r="13" fill="${current.id === 6 ? '#ef4444' : '#64748b'}"/>
+            <text x="115" y="167" text-anchor="middle" font-size="11" font-weight="bold" fill="#fff">6</text>
+          </g>
+        </svg>
+
+        <!-- Explication de l'étape active -->
+        <div class="p-3.5 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/40">
+          <div class="font-bold text-sm text-indigo-900 dark:text-indigo-200 mb-1">${current.title}</div>
+          <p class="text-xs leading-relaxed text-slate-700 dark:text-slate-300">${current.detail}</p>
+        </div>
+
+        <!-- Boutons de navigation manuelle point par point -->
+        <div class="flex items-center justify-between gap-2">
+          <button
+            onclick="state.reflexStep = Math.max(1, state.reflexStep - 1); render();"
+            ${current.id === 1 ? 'disabled' : ''}
+            class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold border border-slate-300 dark:border-slate-700 disabled:opacity-40">
+            ← Étape précédente
+          </button>
+          <button
+            onclick="state.reflexStep = Math.min(6, state.reflexStep + 1); render();"
+            ${current.id === 6 ? 'disabled' : ''}
+            class="flex-1 py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-600 text-white disabled:opacity-40">
+            Étape suivante →
+          </button>
+        </div>
+      </div>
+    `;
+  }
+
+  // Rendu standard pour les 19 autres chapitres (Exploration + Auto-évaluation)
+  const items = chapter.schema.items;
+  const activeItem = items.find(i => i.num === state.selectedPin) || items[0];
+  const targetItem = items.find(i => i.num === state.schemaQuizTarget) || items[0];
+
+  return `
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">${chapter.schema.title}</h3>
+      </div>
+
+      <!-- Bascule Explorer / S'auto-évaluer -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 dark:bg-slate-900 p-1 rounded-xl">
+        <button onclick="state.schemaMode='explore'; render();" class="py-1.5 text-xs font-bold rounded-lg transition ${state.schemaMode === 'explore' ? 'bg-white dark:bg-slate-800 shadow text-emerald-600 dark:text-emerald-400' : 'text-slate-500'}">
+          Explorer
+        </button>
+        <button onclick="startSchemaQuiz(${items.length})" class="py-1.5 text-xs font-bold rounded-lg transition ${state.schemaMode === 'quiz' ? 'bg-white dark:bg-slate-800 shadow text-amber-600 dark:text-amber-400' : 'text-slate-500'}">
+          S'auto-évaluer
+        </button>
+      </div>
+
+      <!-- Canvas SVG Schéma conceptuel interactif -->
+      <svg viewBox="0 0 340 220" class="w-full h-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900">
+        <!-- Grille de fond légère -->
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="#94a3b8" stroke-opacity="0.15" stroke-width="1"/>
+          </pattern>
+        </defs>
+        <rect width="340" height="220" fill="url(#grid)" />
+
+        <!-- Connexions visuelles entre les 4 pôles du schéma -->
+        <line x1="${items[0].x}" y1="${items[0].y}" x2="${items[1].x}" y2="${items[1].y}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+        <line x1="${items[1].x}" y1="${items[1].y}" x2="${items[2].x}" y2="${items[2].y}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+        <line x1="${items[2].x}" y1="${items[2].y}" x2="${items[3].x}" y2="${items[3].y}" stroke="#94a3b8" stroke-width="2" stroke-dasharray="4 4"/>
+
+        ${items.map(item => {
+          const isSelected = state.schemaMode === 'explore' && item.num === activeItem.num;
+          return `
+            <g onclick="handleSchemaPinClick(${item.num}, ${items.length})" class="cursor-pointer">
+              <rect x="${item.x - 58}" y="${item.y - 24}" width="116" height="48" rx="12"
+                    fill="${isSelected ? '#d1fae5' : '#ffffff'}"
+                    stroke="${isSelected ? '#059669' : '#cbd5e1'}" stroke-width="${isSelected ? '2.5' : '1.5'}"/>
+              <circle cx="${item.x}" cy="${item.y - 24}" r="12" fill="${isSelected ? '#059669' : '#334155'}"/>
+              <text x="${item.x}" y="${item.y - 20}" text-anchor="middle" font-size="11" font-weight="bold" fill="#ffffff">${item.num}</text>
+              <text x="${item.x}" y="${item.y + 4}" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#0f172a">
+                ${state.schemaMode === 'explore' ? item.label.slice(0, 20) + (item.label.length > 20 ? '…' : '') : 'Zone #' + item.num}
+              </text>
+            </g>
+          `;
+        }).join('')}
+      </svg>
+
+      ${state.schemaMode === 'explore' ? `
+        <div class="flex gap-1.5">
+          ${items.map(i => `
+            <button onclick="state.selectedPin=${i.num}; render();" class="flex-1 py-1.5 rounded-lg text-xs font-bold border ${i.num === activeItem.num ? 'bg-emerald-600 text-white border-emerald-600' : 'border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+              #${i.num}
+            </button>
+          `).join('')}
+        </div>
+        <div class="p-3.5 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
+          <div class="text-sm font-extrabold text-emerald-900 dark:text-emerald-200 mb-1">${activeItem.num}. ${activeItem.label}</div>
+          <p class="text-xs leading-relaxed text-slate-700 dark:text-slate-300">${activeItem.desc}</p>
+        </div>
+      ` : `
+        <div class="p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-2">
+          <div class="flex items-center justify-between text-[11px] font-bold text-amber-800 dark:text-amber-300">
+            <span>Touchez la zone correspondant à :</span>
+            <span>Score : ${state.schemaQuizScore.ok}/${state.schemaQuizScore.total}</span>
+          </div>
+          <div class="text-sm font-extrabold text-slate-900 dark:text-white">${targetItem.label}</div>
+          ${state.schemaQuizFeedback ? `<div class="text-xs font-semibold ${state.schemaQuizFeedback.ok ? 'text-emerald-600' : 'text-rose-600'}">${state.schemaQuizFeedback.msg}</div>` : ''}
+        </div>
+      `}
+    </div>
+  `;
+}
+
+function startSchemaQuiz(count) {
+  state.schemaMode = 'quiz';
+  state.schemaQuizTarget = Math.floor(Math.random() * count) + 1;
+  state.schemaQuizFeedback = null;
+  render();
+}
+
+function handleSchemaPinClick(num, count) {
+  if (state.schemaMode === 'explore') {
+    state.selectedPin = num;
+    render();
+    return;
+  }
+  state.schemaQuizScore.total++;
+  if (num === state.schemaQuizTarget) {
+    state.schemaQuizScore.ok++;
+    state.schemaQuizFeedback = { ok: true, msg: "Exact ! Zone identifiée." };
+    let next = Math.floor(Math.random() * count) + 1;
+    if (count > 1 && next === state.schemaQuizTarget) next = (num % count) + 1;
+    state.schemaQuizTarget = next;
+  } else {
+    state.schemaQuizFeedback = { ok: false, msg: `Raté (c'était la zone #${num}), réessayez !` };
+  }
+  render();
+}
+
+/* ============================================================================
+   VUES PRINCIPALES (COURS, CHAPITRE, PLAN BAC, FLASHCARDS, PROF)
+   ============================================================================ */
+function renderCoursesHome() {
+  const query = state.searchQuery.trim().toLowerCase();
+  const filteredThemes = COURS_DATA.themes.filter(t => {
+    if (state.selectedThemeFilter !== 'all' && t.id !== state.selectedThemeFilter) return false;
+    if (!query) return true;
+    const matchTheme = t.title.toLowerCase().includes(query) || t.num.toLowerCase().includes(query);
+    const matchChap = t.chapters.some(c =>
+      c.title.toLowerCase().includes(query) ||
+      c.summary.join(' ').toLowerCase().includes(query) ||
+      c.arguments.join(' ').toLowerCase().includes(query)
+    );
+    return matchTheme || matchChap;
+  });
+
+  return `
+    <!-- Recherche & Filtre rapide -->
+    <div class="space-y-2.5">
+      <div class="relative">
+        <input
+          type="text"
+          value="${state.searchQuery}"
+          oninput="state.searchQuery = this.value; render();"
+          placeholder="Rechercher une notion (ex. RubisCO, ophiolite, δ18O, Calvin...)"
+          class="w-full pl-9 pr-4 py-2.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500"
+        />
+        <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      </div>
+
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="state.selectedThemeFilter='all'; render();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${state.selectedThemeFilter === 'all' ? 'bg-slate-900 text-white dark:bg-white dark:text-slate-900' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
+          Tous (10)
+        </button>
+        ${COURS_DATA.themes.map(t => `
+          <button onclick="state.selectedThemeFilter='${t.id}'; render();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold transition ${state.selectedThemeFilter === t.id ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'}">
+            ${t.num}
+          </button>
+        `).join('')}
+      </div>
+    </div>
+
+    <!-- Liste des 10 Thèmes -->
+    <div class="space-y-4">
+      ${filteredThemes.map(theme => {
+        const colors = COLOR_MAP[theme.color] || COLOR_MAP.emerald;
+        return `
+          <section class="bg-white dark:bg-slate-800 rounded-2xl p-4 border ${colors.border} shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <span class="inline-block text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-md ${colors.badge} mb-1">
+                  ${theme.num}
+                </span>
+                <h2 class="text-sm font-extrabold leading-snug">${theme.title}</h2>
+              </div>
+              <button onclick="switchTab('plan')" class="text-[11px] font-semibold text-slate-400 hover:text-emerald-600 shrink-0">
+                Plan BAC →
+              </button>
+            </div>
+
+            <div class="space-y-2">
+              ${theme.chapters.map(chap => {
+                const isDone = state.completedChapters.includes(chap.id);
+                const best = state.bestScores[chap.id];
+                return `
+                  <button onclick="openChapter('${chap.id}')" class="w-full text-left p-3 rounded-xl bg-slate-50 dark:bg-slate-900/70 hover:bg-slate-100 dark:hover:bg-slate-900 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3 transition">
+                    <div class="min-w-0">
+                      <div class="flex items-center gap-2">
+                        <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">${chap.num}</span>
+                        ${best !== undefined ? `<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300">Quiz ${best}/${chap.quiz.length}</span>` : ''}
+                      </div>
+                      <div class="text-xs font-bold text-slate-900 dark:text-slate-100 truncate mt-0.5">${chap.title}</div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      ${isDone ? `<span class="w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-[11px] font-bold">✓</span>` : `<span class="w-5 h-5 rounded-full border border-slate-300 dark:border-slate-600"></span>`}
+                      <span class="text-slate-400 text-sm">›</span>
+                    </div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderChapterDetail() {
+  let currentTheme = null;
+  let currentChap = null;
+  for (const t of COURS_DATA.themes) {
+    const found = t.chapters.find(c => c.id === state.activeChapterId);
+    if (found) { currentTheme = t; currentChap = found; break; }
+  }
+  if (!currentChap) return renderCoursesHome();
+
+  const isDone = state.completedChapters.includes(currentChap.id);
+  const subTabs = [
+    { id: 'resume', label: 'Résumé' },
+    { id: 'schema', label: 'Schéma' },
+    { id: 'arguments', label: 'Arguments & BAC' },
+    { id: 'quiz', label: 'Quiz' }
+  ];
+
+  let subContent = '';
+  if (state.chapterSubTab === 'resume') {
+    subContent = `
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Synthèse du cours</span>
+          <span class="text-[11px] text-slate-400">Touchez les mots soulignés</span>
+        </div>
+        <div class="space-y-3 text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+          ${currentChap.summary.map(p => `<p>${parseKeywords(p)}</p>`).join('')}
+        </div>
+      </div>
+    `;
+  } else if (state.chapterSubTab === 'schema') {
+    subContent = renderInteractiveSchema(currentChap);
+  } else if (state.chapterSubTab === 'arguments') {
+    subContent = `
+      <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+        <div class="text-[11px] font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+          Arguments expérimentaux & Exemples BAC
+        </div>
+        <ul class="space-y-2.5">
+          ${currentChap.arguments.map(arg => `
+            <li class="flex items-start gap-2.5 text-xs leading-relaxed text-slate-700 dark:text-slate-200 bg-slate-50 dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200/70 dark:border-slate-700/70">
+              <span class="w-5 h-5 rounded-full bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 flex items-center justify-center text-[11px] font-extrabold shrink-0 mt-0.5">★</span>
+              <span>${arg}</span>
+            </li>
+          `).join('')}
+        </ul>
+      </div>
+    `;
+  } else if (state.chapterSubTab === 'quiz') {
+    const score = currentChap.quiz.reduce((acc, q, idx) => acc + (state.quizAnswers[idx] === q.answer ? 1 : 0), 0);
+    subContent = `
+      <div class="space-y-3">
+        ${currentChap.quiz.map((q, qIdx) => {
+          const chosen = state.quizAnswers[qIdx];
+          return `
+            <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-2.5">
+              <div class="text-xs font-extrabold text-slate-900 dark:text-white">${qIdx + 1}. ${q.q}</div>
+              <div class="space-y-1.5">
+                ${q.options.map((opt, oIdx) => {
+                  let btnStyle = 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/50 text-slate-700 dark:text-slate-200';
+                  if (state.quizSubmitted) {
+                    if (oIdx === q.answer) btnStyle = 'border-emerald-500 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 font-bold';
+                    else if (chosen === oIdx) btnStyle = 'border-rose-500 bg-rose-50 dark:bg-rose-950/60 text-rose-900 dark:text-rose-200';
+                  } else if (chosen === oIdx) {
+                    btnStyle = 'border-indigo-500 bg-indigo-50 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 font-semibold';
+                  }
+                  return `
+                    <button onclick="selectQuizOption(${qIdx}, ${oIdx})" class="w-full text-left p-2.5 rounded-xl border text-xs transition ${btnStyle}">
+                      ${opt}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+              ${state.quizSubmitted ? `
+                <div class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                  <strong>Correction :</strong> ${q.exp}
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('')}
+
+        ${!state.quizSubmitted ? `
+          <button onclick="submitChapterQuiz('${currentChap.id}', ${currentChap.quiz.length})" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold shadow">
+            Valider mes réponses
+          </button>
+        ` : `
+          <div class="p-4 rounded-2xl bg-emerald-600 text-white flex items-center justify-between">
+            <div>
+              <div class="text-xs font-bold opacity-90">Résultat du chapitre</div>
+              <div class="text-lg font-extrabold">${score} / ${currentChap.quiz.length}</div>
+            </div>
+            <button onclick="state.quizAnswers={}; state.quizSubmitted=false; render();" class="px-3.5 py-2 rounded-xl bg-white text-emerald-700 text-xs font-extrabold">
+              Recommencer
+            </button>
+          </div>
+        `}
+      </div>
+    `;
+  }
+
+  return `
+    <!-- Barre retour + validation chapitre -->
+    <div class="flex items-center justify-between gap-2">
+      <button onclick="state.activeChapterId=null; render();" class="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-bold flex items-center gap-1">
+        ← Thèmes
+      </button>
+      <button onclick="toggleChapterCompleted('${currentChap.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isDone ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'}">
+        ${isDone ? '✓ Chapitre maîtrisé' : 'Marquer comme revu'}
+      </button>
+    </div>
+
+    <!-- Titre du chapitre -->
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700">
+      <div class="text-[11px] font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
+        ${currentTheme.num} • ${currentChap.num}
+      </div>
+      <h2 class="text-base font-extrabold mt-0.5">${currentChap.title}</h2>
+    </div>
+
+    <!-- Sous-onglets du chapitre -->
+    <div class="grid grid-cols-4 gap-1 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl">
+      ${subTabs.map(st => `
+        <button onclick="state.chapterSubTab='${st.id}'; render();" class="py-2 rounded-lg text-[11px] font-extrabold transition ${state.chapterSubTab === st.id ? 'bg-white dark:bg-slate-900 text-emerald-600 dark:text-emerald-400 shadow-xs' : 'text-slate-600 dark:text-slate-400'}">
+          ${st.label}
+        </button>
+      `).join('')}
+    </div>
+
+    ${subContent}
+  `;
+}
+
+function selectQuizOption(qIdx, oIdx) {
+  if (state.quizSubmitted) return;
+  state.quizAnswers[qIdx] = oIdx;
+  render();
+}
+
+function submitChapterQuiz(chapId, total) {
+  state.quizSubmitted = true;
+  let currentChap = null;
+  for (const t of COURS_DATA.themes) {
+    const f = t.chapters.find(c => c.id === chapId);
+    if (f) { currentChap = f; break; }
+  }
+  if (currentChap) {
+    const score = currentChap.quiz.reduce((acc, q, idx) => acc + (state.quizAnswers[idx] === q.answer ? 1 : 0), 0);
+    if (state.bestScores[chapId] === undefined || score > state.bestScores[chapId]) {
+      state.bestScores[chapId] = score;
+    }
+    if (score >= Math.ceil(total * 0.75) && !state.completedChapters.includes(chapId)) {
+      state.completedChapters.push(chapId);
+    }
+    saveProgress();
+  }
+  render();
+}
+
+function renderPlanBac() {
+  return `
+    <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white rounded-2xl p-4 space-y-1">
+      <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Fiche de synthèse officielle</div>
+      <h2 class="text-base font-extrabold">Plan de révisions BAC — Les 10 Thèmes</h2>
+      <p class="text-xs text-slate-300">Notions clés, schémas impératifs et exemples concrets attendus le jour de l'épreuve.</p>
+    </div>
+
+    <div class="space-y-3">
+      ${COURS_DATA.themes.map(t => {
+        const colors = COLOR_MAP[t.color] || COLOR_MAP.emerald;
+        return `
+          <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border ${colors.border} space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-extrabold uppercase px-2 py-0.5 rounded ${colors.badge}">${t.num}</span>
+              <span class="text-xs font-extrabold text-slate-900 dark:text-white">${t.title}</span>
+            </div>
+            <div class="space-y-2 text-xs leading-relaxed">
+              <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-900/70">
+                <span class="font-extrabold text-slate-900 dark:text-white">Notions clés : </span>
+                <span class="text-slate-600 dark:text-slate-300">${t.planBac.notions}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30">
+                <span class="font-extrabold text-emerald-900 dark:text-emerald-300">Schémas & Savoir-faire : </span>
+                <span class="text-slate-700 dark:text-slate-300">${t.planBac.schemas}</span>
+              </div>
+              <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30">
+                <span class="font-extrabold text-amber-900 dark:text-amber-300">Exemples concrets : </span>
+                <span class="text-slate-700 dark:text-slate-300">${t.planBac.exemples}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderFlashcards() {
+  const allCards = [];
+  COURS_DATA.themes.forEach(t => {
+    if (state.flashcardTheme !== 'all' && t.id !== state.flashcardTheme) return;
+    t.chapters.forEach(c => {
+      c.schema.items.forEach(item => {
+        allCards.push({ theme: t.num, chap: c.title, front: item.label, back: item.desc });
+      });
+    });
+  });
+
+  if (state.flashcardIndex >= allCards.length) state.flashcardIndex = 0;
+  const card = allCards[state.flashcardIndex];
+
+  return `
+    <div class="space-y-3">
+      <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button onclick="state.flashcardTheme='all'; state.flashcardIndex=0; state.flashcardFlipped=false; render();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${state.flashcardTheme === 'all' ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'}">
+          Tout le programme (${allCards.length})
+        </button>
+        ${COURS_DATA.themes.map(t => `
+          <button onclick="state.flashcardTheme='${t.id}'; state.flashcardIndex=0; state.flashcardFlipped=false; render();" class="shrink-0 px-3 py-1.5 rounded-full text-xs font-bold ${state.flashcardTheme === t.id ? 'bg-emerald-600 text-white' : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700'}">
+            ${t.num}
+          </button>
+        `).join('')}
+      </div>
+
+      <div class="text-center text-xs font-bold text-slate-500">
+        Carte ${state.flashcardIndex + 1} sur ${allCards.length} • Touchez pour retourner
+      </div>
+
+      <div onclick="state.flashcardFlipped = !state.flashcardFlipped; render();" class="cursor-pointer min-h-[240px] rounded-3xl p-6 flex flex-col justify-between shadow-lg border transition-all ${
+        state.flashcardFlipped
+          ? 'bg-emerald-600 text-white border-emerald-500'
+          : 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white border-slate-200 dark:border-slate-700'
+      }">
+        <div class="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider opacity-75">
+          <span>${card.theme}</span>
+          <span>${state.flashcardFlipped ? 'Réponse' : 'Notion'}</span>
+        </div>
+        <div class="my-auto py-4 text-center">
+          <p class="${state.flashcardFlipped ? 'text-sm leading-relaxed font-medium' : 'text-base font-extrabold'}">
+            ${state.flashcardFlipped ? card.back : card.front}
+          </p>
+        </div>
+        <div class="text-[11px] text-center opacity-70 truncate">${card.chap}</div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <button onclick="state.flashcardIndex = (state.flashcardIndex - 1 + ${allCards.length}) % ${allCards.length}; state.flashcardFlipped=false; render();" class="py-3 rounded-xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-extrabold">
+          ← Précédente
+        </button>
+        <button onclick="state.flashcardIndex = (state.flashcardIndex + 1) % ${allCards.length}; state.flashcardFlipped=false; render();" class="py-3 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-extrabold">
+          Suivante →
+        </button>
+      </div>
+    </div>
+  `;
+}
+
+function renderProf() {
+  return `
+    <div class="bg-white dark:bg-slate-800 rounded-2xl p-4 border border-slate-200 dark:border-slate-700 space-y-3">
+      <div class="flex items-center justify-between">
+        <div>
+          <h2 class="text-sm font-extrabold">Espace Enseignant (JSON)</h2>
+          <p class="text-[11px] text-slate-500">Modifiez les textes ou quiz en direct et sauvegardez localement.</p>
+        </div>
+        <button onclick="copyProfJson()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold">
+          Copier JSON
+        </button>
+      </div>
+
+      <textarea id="prof-json-editor" rows="14" class="w-full p-3 rounded-xl bg-slate-950 text-emerald-300 font-mono text-[11px] border border-slate-700 focus:outline-none">${JSON.stringify(COURS_DATA, null, 2)}</textarea>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="saveProfJson()" class="py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-extrabold">
+          Appliquer les modifs
+        </button>
+        <button onclick="resetProfJson()" class="py-2.5 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold">
+          Réinitialiser d'origine
+        </button>
+      </div>
+      <p id="prof-msg" class="text-xs font-bold text-emerald-600 hidden"></p>
+    </div>
+  `;
+}
+
+function copyProfJson() {
+  const txt = document.getElementById('prof-json-editor').value;
+  navigator.clipboard.writeText(txt);
+  const msg = document.getElementById('prof-msg');
+  msg.textContent = "JSON copié dans le presse-papiers !";
+  msg.classList.remove('hidden');
+}
+
+function saveProfJson() {
+  try {
+    const parsed = JSON.parse(document.getElementById('prof-json-editor').value);
+    COURS_DATA = parsed;
+    localStorage.setItem('svt_term_data_v2', JSON.stringify(COURS_DATA));
+    const msg = document.getElementById('prof-msg');
+    msg.textContent = "Données mises à jour avec succès !";
+    msg.classList.remove('hidden');
+  } catch (e) {
+    alert("Erreur de syntaxe JSON : " + e.message);
+  }
+}
+
+function resetProfJson() {
+  localStorage.removeItem('svt_term_data_v2');
+  COURS_DATA = JSON.parse(JSON.stringify(DEFAULT_COURS_DATA));
+  render();
+}
+
+function render() {
+  updateProgressBadge();
+  const main = document.getElementById('main-content');
+  if (state.tab === 'cours') {
+    main.innerHTML = state.activeChapterId ? renderChapterDetail() : renderCoursesHome();
+  } else if (state.tab === 'plan') {
+    main.innerHTML = renderPlanBac();
+  } else if (state.tab === 'flashcards') {
+    main.innerHTML = renderFlashcards();
+  } else if (state.tab === 'prof') {
+    main.innerHTML = renderProf();
+  }
+}
+
+render();
+</script>
+</body>
+</html>
